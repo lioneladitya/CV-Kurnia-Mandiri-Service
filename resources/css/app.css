@@ -1,0 +1,516 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../app/Enums/**/*.php';
+@source '../../app/Livewire/**/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-heading: 'Plus Jakarta Sans', 'Figtree', 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Figtree', 'Inter', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Bright Cobalt / Sky Blue Brand Scale */
+    --color-kms-navy-950: #0F3FA8;
+    --color-kms-navy-900: #1552C8;
+    --color-kms-navy-800: #1257E3;
+    --color-kms-navy-700: #1B63D6;
+    --color-kms-navy-600: #4A90EA;
+    --color-kms-navy-100: #DCEBFD;
+    --color-kms-navy-50: #EDF4FF;
+
+    /* Harmonize legacy indigo utilities to pure Cobalt / Sky Blue across all sub-modules */
+    --color-indigo-50: #EDF4FF;
+    --color-indigo-100: #DCEBFD;
+    --color-indigo-200: #BBD8FC;
+    --color-indigo-300: #8ABBF9;
+    --color-indigo-400: #5B9CF5;
+    --color-indigo-500: #2B77EE;
+    --color-indigo-600: #1257E3;
+    --color-indigo-700: #0E46BD;
+    --color-indigo-800: #0B3A9E;
+    --color-indigo-900: #0F3585;
+    --color-indigo-950: #0B2560;
+
+    --color-kms-red-700: #A50D25;
+    --color-kms-red-600: #C8102E;
+    --color-kms-red-500: #E11D3D;
+    --color-kms-red-100: #FEE2E5;
+    --color-kms-red-50: #FFF1F2;
+}
+
+@layer base {
+
+    h1,
+    h2,
+    h3,
+    .font-display {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+
+    body {
+        font-family: var(--font-sans);
+    }
+
+    .font-mono,
+    code,
+    pre {
+        font-family: var(--font-mono);
+    }
+
+    .font-heading {
+        font-family: var(--font-heading);
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+        cursor: not-allowed;
+    }
+
+    :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+        outline: 2px solid #1257E3;
+        outline-offset: 2px;
+    }
+}
+
+.kms-figure {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.03em;
+}
+
+.kms-doc-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.375rem;
+    background-color: #EDF4FF;
+    color: #1257E3;
+    border: 1px solid #DCEBFD;
+    font-family: var(--font-mono);
+    font-weight: 600;
+}
+
+@keyframes kmsFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes kmsGradientFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes kmsPulseSlow {
+
+    0%,
+    100% {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.9;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes kmsBarGrow {
+    from {
+        opacity: 0.35;
+        transform: scaleY(0);
+    }
+
+    to {
+        opacity: 1;
+        transform: scaleY(1);
+    }
+}
+
+@keyframes kmsProgressFill {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.kms-animate-up {
+    animation: kmsFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kms-delay-1 {
+    animation-delay: 50ms;
+}
+
+.kms-delay-2 {
+    animation-delay: 100ms;
+}
+
+.kms-delay-3 {
+    animation-delay: 150ms;
+}
+
+.kms-delay-4 {
+    animation-delay: 200ms;
+}
+
+.kms-delay-5 {
+    animation-delay: 250ms;
+}
+
+.kms-delay-6 {
+    animation-delay: 300ms;
+}
+
+.kms-brand-bar {
+    background: linear-gradient(90deg, #1257E3 0%, #2B77EE 45%, #4A90EA 78%, #1552C8 100%);
+    background-size: 200% 100%;
+    animation: kmsGradientFlow 7s ease infinite;
+}
+
+.kms-hero-glow {
+    animation: kmsPulseSlow 8s ease-in-out infinite;
+}
+
+.kms-bar-grow {
+    transform-origin: bottom;
+    animation: kmsBarGrow 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kms-progress-fill {
+    transform-origin: left;
+    animation: kmsProgressFill 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kms-page-bg {
+    background-color: #F6FAFF;
+    background-image:
+        radial-gradient(circle at 12% 0%, rgba(18, 87, 227, 0.065) 0%, transparent 45%),
+        radial-gradient(circle at 90% 8%, rgba(74, 144, 234, 0.085) 0%, transparent 40%);
+}
+
+.kms-sidebar-bg {
+    background-color: #1659D6;
+    background-image:
+        radial-gradient(circle at 22% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 48%),
+        linear-gradient(180deg, #1659D6 0%, #1E6BE8 55%, #1250C4 100%);
+}
+
+.kms-nav-active {
+    background: #ffffff;
+    color: #1257E3;
+    box-shadow: 0 8px 20px -6px rgba(11, 40, 110, 0.32);
+}
+
+.kms-card {
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.kms-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px -12px rgba(18, 87, 227, 0.18), 0 4px 12px -6px rgba(18, 87, 227, 0.1);
+    border-color: rgba(18, 87, 227, 0.38);
+}
+
+.kms-btn-primary {
+    background-image: linear-gradient(135deg, #2B77EE 0%, #1257E3 60%, #0E46BD 100%);
+    color: #ffffff;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.kms-btn-primary:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 10px 22px -6px rgba(18, 87, 227, 0.42);
+    transform: translateY(-1px);
+}
+
+.kms-btn-primary:active {
+    transform: scale(0.99);
+}
+
+.kms-btn-crimson {
+    background-image: linear-gradient(135deg, #E11D3D 0%, #C8102E 55%, #A50D25 100%);
+    color: #ffffff;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.kms-btn-crimson:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 10px 22px -6px rgba(200, 16, 46, 0.45);
+    transform: translateY(-1px);
+}
+
+.kms-btn-crimson:active {
+    transform: scale(0.99);
+}
+
+.kms-shine {
+    position: relative;
+    overflow: hidden;
+}
+
+.kms-shine::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+    transform: skewX(-18deg);
+    transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+
+.kms-shine:hover::after {
+    left: 145%;
+}
+
+.kms-grid-bg {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+.kms-sidebar-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+
+.kms-sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.kms-sidebar-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.24);
+    border-radius: 9999px;
+}
+
+.kms-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.42);
+}
+
+@keyframes kmsKenBurns {
+    from {
+        transform: scale(1.06);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes kmsSlideProgress {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes kmsShimmer {
+    from {
+        background-position: -200% 0;
+    }
+
+    to {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes kmsStepPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(18, 87, 227, 0.45);
+    }
+
+    60% {
+        box-shadow: 0 0 0 6px rgba(18, 87, 227, 0);
+    }
+}
+
+.kms-motion-ready [data-reveal] {
+    opacity: 0;
+    will-change: transform, opacity, clip-path;
+    transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.kms-motion-ready [data-reveal="up"] {
+    transform: translate3d(0, 34px, 0) scale(0.985);
+}
+
+.kms-motion-ready [data-reveal="left"] {
+    transform: translate3d(-32px, 0, 0);
+}
+
+.kms-motion-ready [data-reveal="right"] {
+    transform: translate3d(32px, 0, 0);
+}
+
+.kms-motion-ready [data-reveal="scale"] {
+    transform: translate3d(0, 24px, 0) scale(0.95);
+}
+
+.kms-motion-ready [data-reveal="clip"] {
+    opacity: 0;
+    clip-path: inset(10% 0 0 0 round 1rem);
+    transform: translate3d(0, 20px, 0) scale(1.03);
+}
+
+.kms-motion-ready [data-reveal].is-visible {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 1rem);
+    transform: translate3d(0, 0, 0) scale(1);
+    will-change: auto;
+}
+
+.kms-hero-zoom {
+    animation: kmsKenBurns 6.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kms-slide-progress {
+    transform-origin: left;
+    animation: kmsSlideProgress 6s linear forwards;
+}
+
+.kms-slide-progress.is-paused {
+    animation-play-state: paused;
+}
+
+[data-parallax-hero],
+[data-parallax-img],
+[data-parallax-float] {
+    will-change: transform;
+}
+
+@keyframes kmsGalleryIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.kms-gallery-enter {
+    animation: kmsGalleryIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kms-service-card {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+}
+
+.kms-service-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: #1257E3;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kms-service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -14px rgba(18, 87, 227, 0.2), 0 4px 12px -6px rgba(11, 25, 44, 0.08);
+    border-color: rgba(18, 87, 227, 0.38);
+}
+
+.kms-service-card:hover::before {
+    transform: scaleX(1);
+}
+
+.kms-shimmer {
+    background: linear-gradient(90deg, #E2E8F0 0%, #EDF4FF 50%, #E2E8F0 100%);
+    background-size: 200% 100%;
+    animation: kmsShimmer 1.4s linear infinite;
+}
+
+.kms-step-pulse {
+    animation: kmsStepPulse 2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .kms-motion-ready [data-reveal] {
+        opacity: 1 !important;
+        clip-path: none !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .kms-animate-up,
+    .kms-brand-bar,
+    .kms-hero-glow,
+    .kms-bar-grow,
+    .kms-progress-fill,
+    .kms-card,
+    .kms-btn-primary,
+    .kms-btn-crimson,
+    .kms-shine::after,
+    .kms-hero-zoom,
+    .kms-slide-progress,
+    .kms-service-card,
+    .kms-service-card::before,
+    .kms-shimmer,
+    .kms-step-pulse,
+    .kms-gallery-enter,
+    [data-parallax-hero],
+    [data-parallax-img],
+    [data-parallax-float] {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
