@@ -1,78 +1,68 @@
-# Panduan Deploy Online Gratis (UAT / Testing CV. KURNIA MANDIRI SERVICE)
+# Panduan Deploy Online 100% Gratis Tanpa Kartu Visa (Hugging Face Spaces + Neon.tech)
 
-Konfigurasi di repository ini sudah disiapkan untuk menjalankan aplikasi **Laravel 12 + PostgreSQL + Livewire 4 + DomPDF** secara gratis 24 jam menggunakan **Render.com** (Web Service Docker) dan **Neon.tech** atau **Supabase** (Database PostgreSQL gratis permanen).
+Konfigurasi di repository ini sudah disesuaikan (`Dockerfile` non-root UID 1000, port `7860`, HTTPS reverse-proxy, dan PostgreSQL SSL) untuk berjalan gratis 24 jam tanpa kartu kredit/Visa menggunakan **Hugging Face Spaces** dan database **Neon.tech** yang sudah Anda buat.
 
 ---
 
-## 1. Upload Project ke GitHub
+## 1. Pastikan Database Neon.tech & `APP_KEY` Sudah Siap
 
-Jalankan perintah berikut di folder project (`d:\PEKERJAAN`), ganti `<URL_REPO_GITHUB>` dengan repository GitHub Anda (boleh private atau public):
+1. Di dashboard **Neon.tech** project Anda (`kms-workshop`), klik tombol hijau **`Connect`** -> salin **Connection String** (`postgresql://...`).
+2. Di PowerShell (`D:\PEKERJAAN`), jalankan perintah berikut untuk membuat `APP_KEY` baru:
+   ```powershell
+   php artisan key:generate --show
+   ```
+   Salin hasil `base64:...`.
+
+---
+
+## 2. Buat Space Gratis di Hugging Face (Tanpa Kartu Visa)
+
+1. Daftar / login gratis di https://huggingface.co.
+2. Buka https://huggingface.co/new-space dan isi:
+   - **Space name:** misalnya `kurnia-mandiri-service`
+   - **License:** bebas (misal `mit`)
+   - **Select the Space SDK:** pilih **`Docker`** -> pilih template **`Blank`**
+   - **Space hardware:** pilih **`CPU basic (Free - 2 vCPU, 16 GB RAM)`**
+   - **Visibility:** pilih **`Public`** agar link `*.hf.space` bisa langsung dibuka pihak CV. KURNIA MANDIRI SERVICE tanpa login Hugging Face.
+3. Klik **Create Space**.
+
+---
+
+## 3. Isi 2 Secrets di Pengaturan Space
+
+Masuk ke tab **Settings** di Space yang baru dibuat -> scroll ke bagian **Variables and secrets** -> klik **New secret** sebanyak 2 kali:
+
+1. **`DB_URL`** -> tempel Connection String `postgresql://...` dari Neon.tech.
+2. **`APP_KEY`** -> tempel string `base64:...` dari Langkah 1.
+
+*(Seluruh environment produksi lain seperti `APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION=pgsql`, `DB_SSLMODE=require`, dan auto-migrate + auto-seed sudah diatur otomatis oleh `docker/entrypoint.sh`.)*
+
+---
+
+## 4. Upload Kode ke Hugging Face Space
+
+1. Buat Access Token berizin tulis di https://huggingface.co/settings/tokens:
+   - Klik **Create new token** -> pilih tab **Write** (atau Fine-grained dengan izin write repository) -> beri nama bebas -> salin token (`hf_...`).
+2. Jalankan perintah berikut di PowerShell (`D:\PEKERJAAN`), ganti `<USERNAME_HF>`, `<TOKEN_HF>`, dan `<NAMA_SPACE>`:
 
 ```powershell
-git init
-git add .
-git commit -m "Siapkan aplikasi KMS dan konfigurasi deploy Render"
-git branch -M main
-git remote add origin <URL_REPO_GITHUB>
-git push -u origin main
+git push https://<USERNAME_HF>:<TOKEN_HF>@huggingface.co/spaces/<USERNAME_HF>/<NAMA_SPACE> main
 ```
 
----
-
-## 2. Buat Database PostgreSQL Gratis di Neon.tech
-
-> Neon.tech dipilih untuk tahap UAT karena tier gratisnya **permanen** (berbeda dengan PostgreSQL gratis Render yang otomatis kedaluwarsa setelah 30 hari).
-
-1. Daftar / login gratis di https://neon.tech.
-2. Buat project baru (pilih region terdekat, misalnya `AWS Singapore` agar respons dari Indonesia lebih cepat).
-3. Salin **Connection String** PostgreSQL (formatnya seperti `postgresql://user:password@ep-xxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`).
-
-*(Alternatif lain: bisa juga memakai PostgreSQL gratis dari https://supabase.com dengan menyalin URI Session Pooler / Direct Connection string.)*
+3. Kembali ke halaman Space Anda dan buka tab **Logs** untuk memantau proses build Docker (~4 sampai 6 menit pada kali pertama).
 
 ---
 
-## 3. Generate `APP_KEY`
+## 5. Buka Link Aplikasi Online & Ganti Password Default
 
-Jalankan perintah ini di terminal laptop Anda untuk membuat kunci enkripsi baru (jangan memakai key dari `.env` lokal):
+Gunakan link langsung **full-screen** (bukan tampilan iframe di halaman huggingface.co) saat mengirim ke klien:
 
-```powershell
-php artisan key:generate --show
-```
-
-Salin hasil string `base64:...` tersebut.
-
----
-
-## 4. Deploy ke Render.com (Gratis)
-
-1. Daftar / login ke https://dashboard.render.com menggunakan akun GitHub Anda.
-2. Klik **New +** -> **Blueprint** (atau **Web Service** dan pilih repository GitHub Anda).
-3. Jika memakai **Blueprint**, Render otomatis membaca file `render.yaml` dan meminta pengisian 3 Environment Variables wajib:
-   - `APP_KEY`: tempel hasil `base64:...` dari Langkah 3.
-   - `APP_URL`: isi dengan URL service Render Anda nanti (misalnya `https://kurnia-mandiri-service.onrender.com`).
-   - `DB_URL`: tempel Connection String PostgreSQL dari Neon.tech.
-4. Klik **Apply** / **Create Web Service** dan tunggu proses build Docker selesai (~4 sampai 7 menit pada build pertama).
-5. Saat container menyala pertama kali, `docker/entrypoint.sh` otomatis menjalankan:
-   - `php artisan migrate --force`
-   - `php artisan db:seed --force` (hanya berjalan 1 kali saat tabel `users` masih kosong, mengisi data awal bengkel & Landing Page).
-
----
-
-## 5. Akun Login Awal & Pengamanan Sebelum Dibagikan ke Klien
-
-Setelah deploy selesai dan healthcheck `/up` hijau, buka URL aplikasi Anda (`https://<nama-service>.onrender.com`):
+`https://<USERNAME_HF>-<NAMA_SPACE>.hf.space`
 
 - **Landing Page Publik:** `/`
-- **Portal Login Admin:** `/login`
-- **Akun Default Hasil Seeder:**
+- **Login Admin:** `/login`
+- **Akun Awal Hasil Seeder:**
   - Administrator: `admin@kurniamandiri.co.id` / kata sandi: `password`
   - Service Advisor: `sa@kurniamandiri.co.id` / kata sandi: `password`
 
-**Penting:** Sebelum membagikan link ke pihak CV. KURNIA MANDIRI SERVICE untuk UAT, segera masuk ke menu **Manajemen User** (`/admin/users`) dan ganti kata sandi default kedua akun tersebut atau buat akun khusus penguji.
-
----
-
-## Catatan Batasan Free Tier Render
-
-1. **Cold Start:** Service gratis Render masuk mode tidur jika tidak ada pengunjung selama 15 menit. Akses pertama setelah tidur membutuhkan ~30 sampai 50 detik untuk menyala kembali, lalu berjalan cepat seperti biasa.
-2. **Storage Ephemeral:** File gambar/lampiran baru yang diunggah ke CMS atau WO tersimpan di disk container sementara (bisa ter-reset saat redeploy/restart container). Gambar bawaan landing page (`/images/landing/*.jpg`) dan logo (`/images/kms-logo.png`) aman karena ikut terpaket di dalam image Docker.
+**Penting:** Segera login sebagai Administrator, buka menu **Manajemen User** (`/admin/users`), lalu ganti kata sandi default sebelum link dibagikan ke pihak CV. KURNIA MANDIRI SERVICE.
