@@ -13,6 +13,8 @@ class SalesInvoiceItem extends Model
         'job_work_order_item_id',
         'work_order_item_id',
         'catalog_item_id',
+        'item_type',
+        'supplied_by',
         'sort_order',
         'item_code',
         'item_description',

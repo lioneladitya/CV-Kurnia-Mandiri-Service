@@ -22,12 +22,14 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Pelanggan *</label>
-                <select wire:model.live="customer_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    <option value="">-- Pilih Pelanggan --</option>
-                    @foreach ($customers as $c)
-                        <option value="{{ $c->id }}">{{ $c->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    wire-model="customer_id"
+                    :live="true"
+                    placeholder="-- Pilih Pelanggan --"
+                    search-placeholder="Cari nama pelanggan..."
+                    empty-label="-- Pilih Pelanggan --"
+                    :options="$customers->map(fn ($c) => ['value' => $c->id, 'label' => $c->name])->values()->all()"
+                />
                 @error('customer_id') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
             </div>
             <div class="sm:col-span-2">
@@ -45,12 +47,13 @@
             </div>
             <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Bank Penerima *</label>
-                <select wire:model="bank_account_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    <option value="">-- Pilih Rekening Bank --</option>
-                    @foreach ($banks as $bank)
-                        <option value="{{ $bank->id }}">{{ $bank->display_label }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    wire-model="bank_account_id"
+                    placeholder="-- Pilih Rekening Bank --"
+                    search-placeholder="Cari bank / no. rekening..."
+                    empty-label="-- Pilih Rekening Bank --"
+                    :options="$banks->map(fn ($bank) => ['value' => $bank->id, 'label' => $bank->display_label])->values()->all()"
+                />
                 @error('bank_account_id') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
             </div>
 

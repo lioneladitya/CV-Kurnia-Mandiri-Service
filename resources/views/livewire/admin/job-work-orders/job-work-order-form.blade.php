@@ -64,12 +64,14 @@
 
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Pelanggan / Pemberi WO *</label>
-                    <select wire:model.live="customer_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <option value="">-- Pilih Pelanggan --</option>
-                        @foreach ($customers as $c)
-                            <option value="{{ $c->id }}">{{ $c->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        wire-model="customer_id"
+                        :live="true"
+                        placeholder="-- Pilih Pelanggan --"
+                        search-placeholder="Cari nama pelanggan..."
+                        empty-label="-- Pilih Pelanggan --"
+                        :options="$customers->map(fn ($c) => ['value' => $c->id, 'label' => $c->name])->values()->all()"
+                    />
                     @error('customer_id') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
 
                     @if ($selectedCustomer)
@@ -96,12 +98,14 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Kendaraan / License Plate *</label>
-                    <select wire:model.live="vehicle_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <option value="">-- Pilih Unit --</option>
-                        @foreach ($vehicles as $v)
-                            <option value="{{ $v->id }}">{{ $v->plate_number }} — {{ $v->brand }} {{ $v->model }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        wire-model="vehicle_id"
+                        :live="true"
+                        placeholder="-- Pilih Unit --"
+                        search-placeholder="Cari no. polisi / merk..."
+                        empty-label="-- Pilih Unit --"
+                        :options="$vehicles->map(fn ($v) => ['value' => $v->id, 'label' => $v->plate_number . ' - ' . trim($v->brand . ' ' . $v->model)])->values()->all()"
+                    />
                     @error('vehicle_id') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
                 </div>
                 <div>
@@ -111,12 +115,13 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Service Advisor</label>
-                    <select wire:model="service_advisor_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <option value="">-- Pilih SA --</option>
-                        @foreach ($advisors as $sa)
-                            <option value="{{ $sa->id }}">{{ $sa->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        wire-model="service_advisor_id"
+                        placeholder="-- Pilih SA --"
+                        search-placeholder="Cari service advisor..."
+                        empty-label="-- Pilih SA --"
+                        :options="$advisors->map(fn ($sa) => ['value' => $sa->id, 'label' => $sa->name])->values()->all()"
+                    />
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Approved by (PIC Klien)</label>
@@ -157,7 +162,7 @@
                 <table class="min-w-full divide-y divide-slate-200 text-xs">
                     <thead class="bg-slate-50 font-semibold text-slate-600 uppercase">
                         <tr>
-                            <th class="px-2 py-2 text-left min-w-44">Katalog Jasa</th>
+                            <th class="px-2 py-2 text-left min-w-52">Katalog Jasa</th>
                             <th class="px-2 py-2 text-left min-w-28">Kode *</th>
                             <th class="px-2 py-2 text-left min-w-56">Deskripsi Service *</th>
                             <th class="px-2 py-2 text-right w-20">Qty</th>
@@ -171,12 +176,20 @@
                             @php $lineTotal = round((float) ($row['qty'] ?? 0) * (float) ($row['unit_price'] ?? 0), 2); @endphp
                             <tr wire:key="wo-svc-{{ $idx }}">
                                 <td class="px-2 py-2">
-                                    <select wire:model.live="serviceItems.{{ $idx }}.catalog_item_id" class="w-full rounded border border-slate-300 px-2 py-1.5 text-xs">
-                                        <option value="">-- Manual --</option>
-                                        @foreach ($serviceCatalogs as $cat)
-                                            <option value="{{ $cat->id }}">[{{ $cat->code }}] {{ $cat->name }}</option>
-                                        @endforeach
-                                    </select>
+                                    <x-searchable-select
+                                        :wire-model="'serviceItems.' . $idx . '.catalog_item_id'"
+                                        :live="true"
+                                        :compact="true"
+                                        :dropdown-min-width="360"
+                                        placeholder="-- Manual --"
+                                        search-placeholder="Cari kode / nama jasa..."
+                                        empty-label="-- Manual --"
+                                        :options="$serviceCatalogs->map(fn ($cat) => [
+                                            'value' => $cat->id,
+                                            'label' => '[' . $cat->code . '] ' . $cat->name,
+                                            'sub' => $cat->category->label() . ' - Rp ' . number_format((float) $cat->default_price, 0, ',', '.'),
+                                        ])->values()->all()"
+                                    />
                                 </td>
                                 <td class="px-2 py-2"><input type="text" wire:model="serviceItems.{{ $idx }}.item_code" class="w-full rounded border border-slate-300 px-2 py-1.5 font-mono"></td>
                                 <td class="px-2 py-2"><input type="text" wire:model="serviceItems.{{ $idx }}.item_description" class="w-full rounded border border-slate-300 px-2 py-1.5"></td>
@@ -203,7 +216,8 @@
                 <table class="min-w-full divide-y divide-slate-200 text-xs">
                     <thead class="bg-slate-50 font-semibold text-slate-600 uppercase">
                         <tr>
-                            <th class="px-2 py-2 text-left min-w-44">Katalog Sparepart</th>
+                            <th class="px-2 py-2 text-left min-w-52">Katalog Sparepart</th>
+                            <th class="px-2 py-2 text-left min-w-36">Tipe</th>
                             <th class="px-2 py-2 text-left min-w-28">Kode *</th>
                             <th class="px-2 py-2 text-left min-w-52">Deskripsi Sparepart *</th>
                             <th class="px-2 py-2 text-left w-28">Supplied By</th>
@@ -218,11 +232,25 @@
                             @php $lineTotal = round((float) ($row['qty'] ?? 0) * (float) ($row['unit_price'] ?? 0), 2); @endphp
                             <tr wire:key="wo-part-{{ $idx }}">
                                 <td class="px-2 py-2">
-                                    <select wire:model.live="sparepartItems.{{ $idx }}.catalog_item_id" class="w-full rounded border border-slate-300 px-2 py-1.5 text-xs">
-                                        <option value="">-- Manual --</option>
-                                        @foreach ($sparepartCatalogs as $cat)
-                                            <option value="{{ $cat->id }}">[{{ $cat->code }}] {{ $cat->name }}</option>
-                                        @endforeach
+                                    <x-searchable-select
+                                        :wire-model="'sparepartItems.' . $idx . '.catalog_item_id'"
+                                        :live="true"
+                                        :compact="true"
+                                        :dropdown-min-width="360"
+                                        placeholder="-- Manual --"
+                                        search-placeholder="Cari kode / sparepart..."
+                                        empty-label="-- Manual --"
+                                        :options="$sparepartCatalogs->map(fn ($cat) => [
+                                            'value' => $cat->id,
+                                            'label' => '[' . $cat->code . '] ' . $cat->name,
+                                            'sub' => $cat->category->label() . ' - Rp ' . number_format((float) $cat->default_price, 0, ',', '.'),
+                                        ])->values()->all()"
+                                    />
+                                </td>
+                                <td class="px-2 py-2">
+                                    <select wire:model="sparepartItems.{{ $idx }}.item_type" class="w-full rounded border border-slate-300 px-1.5 py-1.5 text-xs">
+                                        <option value="sparepart">Sparepart</option>
+                                        <option value="sparepart_external">Sparepart External</option>
                                     </select>
                                 </td>
                                 <td class="px-2 py-2"><input type="text" wire:model="sparepartItems.{{ $idx }}.item_code" class="w-full rounded border border-slate-300 px-2 py-1.5 font-mono"></td>
@@ -230,6 +258,7 @@
                                 <td class="px-2 py-2">
                                     <select wire:model="sparepartItems.{{ $idx }}.supplied_by" class="w-full rounded border border-slate-300 px-1.5 py-1.5">
                                         <option value="WORKSHOP">WORKSHOP</option>
+                                        <option value="EXTERNAL">EXTERNAL</option>
                                         <option value="CLIENT">CLIENT</option>
                                     </select>
                                 </td>

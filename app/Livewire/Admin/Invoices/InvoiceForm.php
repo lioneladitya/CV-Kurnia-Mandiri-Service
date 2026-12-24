@@ -91,6 +91,7 @@ class InvoiceForm extends Component
                 'sales_order_item_id' => $item->sales_order_item_id,
                 'work_order_item_id' => $item->work_order_item_id,
                 'catalog_item_id' => $item->catalog_item_id ? (string) $item->catalog_item_id : '',
+                'item_type' => $item->item_type ?: 'sparepart',
                 'item_code' => $item->item_code,
                 'item_description' => $item->item_description,
                 'qty' => (string) $item->qty,
@@ -173,6 +174,7 @@ class InvoiceForm extends Component
         }
 
         $this->items[$index]['catalog_item_id'] = (string) $catalog->id;
+        $this->items[$index]['item_type'] = $catalog->category->value;
         $this->items[$index]['item_code'] = $catalog->code;
         $this->items[$index]['item_description'] = $catalog->name;
         $this->items[$index]['unit'] = $catalog->unit;
@@ -185,6 +187,7 @@ class InvoiceForm extends Component
             'sales_order_item_id' => null,
             'work_order_item_id' => null,
             'catalog_item_id' => '',
+            'item_type' => 'sparepart',
             'item_code' => '',
             'item_description' => '',
             'qty' => '1',
@@ -219,6 +222,7 @@ class InvoiceForm extends Component
             'discount_rate' => ['required', 'numeric', 'min:0'],
             'freight' => ['required', 'numeric', 'min:0'],
             'items' => ['required', 'array', 'min:1'],
+            'items.*.item_type' => ['nullable', Rule::in(['sparepart', 'sparepart_external', 'jasa'])],
             'items.*.item_code' => ['required', 'string', 'max:50'],
             'items.*.item_description' => ['required', 'string', 'max:255'],
             'items.*.qty' => ['required', 'numeric', 'gt:0'],

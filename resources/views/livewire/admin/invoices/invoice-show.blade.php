@@ -93,7 +93,12 @@
                     @foreach ($salesInvoice->items as $item)
                         <tr>
                             <td class="px-3 py-2.5 font-mono text-xs text-slate-700">{{ $item->item_code }}</td>
-                            <td class="px-3 py-2.5 text-slate-900">{{ $item->item_description }}</td>
+                            <td class="px-3 py-2.5 text-slate-900">
+                                <span>{{ $item->item_description }}</span>
+                                @if ($item->item_type === 'sparepart_external')
+                                    <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-orange-100 text-orange-800 border-orange-200">Sparepart External</span>
+                                @endif
+                            </td>
                             <td class="px-3 py-2.5 text-right tabular-nums">{{ rtrim(rtrim(number_format($item->qty, 2, ',', '.'), '0'), ',') }} {{ $item->unit }}</td>
                             <td class="px-3 py-2.5 text-right tabular-nums">{{ Terbilang::formatCurrency($item->unit_price) }}</td>
                             <td class="px-3 py-2.5 text-right tabular-nums text-slate-600">{{ Terbilang::formatCurrency($item->discount_amount) }}</td>

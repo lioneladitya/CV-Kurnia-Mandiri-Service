@@ -10,6 +10,8 @@ class SalesOrderItem extends Model
     protected $fillable = [
         'sales_order_id',
         'catalog_item_id',
+        'item_type',
+        'supplied_by',
         'sort_order',
         'item_code',
         'item_description',

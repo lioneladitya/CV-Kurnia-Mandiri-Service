@@ -31,21 +31,25 @@
 
             <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Pelanggan *</label>
-                <select wire:model.live="customer_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    <option value="">-- Pilih Pelanggan --</option>
-                    @foreach ($customers as $c)
-                        <option value="{{ $c->id }}">{{ $c->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    wire-model="customer_id"
+                    :live="true"
+                    placeholder="-- Pilih Pelanggan --"
+                    search-placeholder="Cari nama pelanggan..."
+                    empty-label="-- Pilih Pelanggan --"
+                    :options="$customers->map(fn ($c) => ['value' => $c->id, 'label' => $c->name])->values()->all()"
+                />
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Kendaraan / Plat Nomor *</label>
-                <select wire:model.live="vehicle_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    <option value="">-- Pilih Unit --</option>
-                    @foreach ($vehicles as $v)
-                        <option value="{{ $v->id }}">{{ $v->plate_number }} — {{ $v->brand }} {{ $v->model }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    wire-model="vehicle_id"
+                    :live="true"
+                    placeholder="-- Pilih Unit --"
+                    search-placeholder="Cari no. polisi / merk..."
+                    empty-label="-- Pilih Unit --"
+                    :options="$vehicles->map(fn ($v) => ['value' => $v->id, 'label' => $v->plate_number . ' - ' . trim($v->brand . ' ' . $v->model)])->values()->all()"
+                />
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">ODO / KM *</label>
@@ -66,12 +70,13 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Service Advisor</label>
-                <select wire:model="service_advisor_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    <option value="">-- Pilih SA --</option>
-                    @foreach ($advisors as $sa)
-                        <option value="{{ $sa->id }}">{{ $sa->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    wire-model="service_advisor_id"
+                    placeholder="-- Pilih SA --"
+                    search-placeholder="Cari service advisor..."
+                    empty-label="-- Pilih SA --"
+                    :options="$advisors->map(fn ($sa) => ['value' => $sa->id, 'label' => $sa->name])->values()->all()"
+                />
             </div>
 
             <div class="sm:col-span-2">
@@ -96,7 +101,8 @@
             <table class="min-w-full divide-y divide-slate-200 text-xs">
                 <thead class="bg-slate-50 font-semibold text-slate-600 uppercase">
                     <tr>
-                        <th class="px-2 py-2.5 text-left min-w-40">Katalog</th>
+                        <th class="px-2 py-2.5 text-left min-w-48">Katalog</th>
+                        <th class="px-2 py-2.5 text-left min-w-36">Tipe</th>
                         <th class="px-2 py-2.5 text-left min-w-28">Item *</th>
                         <th class="px-2 py-2.5 text-left min-w-44">Item Description *</th>
                         <th class="px-2 py-2.5 text-right w-20">Qty</th>
@@ -113,11 +119,26 @@
                         @php $calcLine = $totals['items'][$index] ?? ['amount' => 0]; @endphp
                         <tr wire:key="inv-item-{{ $index }}">
                             <td class="px-2 py-2">
-                                <select wire:model.live="items.{{ $index }}.catalog_item_id" class="w-full rounded border border-slate-300 px-2 py-1.5 text-xs">
-                                    <option value="">-- Custom --</option>
-                                    @foreach ($catalogItems as $cat)
-                                        <option value="{{ $cat->id }}">[{{ $cat->code }}] {{ $cat->name }}</option>
-                                    @endforeach
+                                <x-searchable-select
+                                    :wire-model="'items.' . $index . '.catalog_item_id'"
+                                    :live="true"
+                                    :compact="true"
+                                    :dropdown-min-width="360"
+                                    placeholder="-- Custom --"
+                                    search-placeholder="Cari kode / nama item..."
+                                    empty-label="-- Custom --"
+                                    :options="$catalogItems->map(fn ($cat) => [
+                                        'value' => $cat->id,
+                                        'label' => '[' . $cat->code . '] ' . $cat->name,
+                                        'sub' => $cat->category->label() . ' - Rp ' . number_format((float) $cat->default_price, 0, ',', '.'),
+                                    ])->values()->all()"
+                                />
+                            </td>
+                            <td class="px-2 py-2">
+                                <select wire:model="items.{{ $index }}.item_type" class="w-full rounded border border-slate-300 px-1.5 py-1.5 text-xs">
+                                    <option value="sparepart">Sparepart</option>
+                                    <option value="sparepart_external">Sparepart External</option>
+                                    <option value="jasa">Jasa</option>
                                 </select>
                             </td>
                             <td class="px-2 py-2"><input type="text" wire:model="items.{{ $index }}.item_code" class="w-full rounded border border-slate-300 px-2 py-1.5 font-mono"></td>

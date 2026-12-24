@@ -104,6 +104,7 @@ class JobWorkOrderForm extends Component
                 $row = [
                     'sales_order_item_id' => $item->sales_order_item_id,
                     'catalog_item_id' => $item->catalog_item_id ? (string) $item->catalog_item_id : '',
+                    'item_type' => $item->item_type ?: 'sparepart',
                     'item_code' => $item->item_code,
                     'item_description' => $item->item_description,
                     'supplied_by' => $item->supplied_by ?: 'WORKSHOP',
@@ -365,10 +366,14 @@ class JobWorkOrderForm extends Component
         }
 
         $list[$index]['catalog_item_id'] = (string) $catalog->id;
+        $list[$index]['item_type'] = $catalog->category->value;
         $list[$index]['item_code'] = $catalog->code;
         $list[$index]['item_description'] = $catalog->name;
         $list[$index]['unit'] = $catalog->unit;
         $list[$index]['unit_price'] = (string) $catalog->default_price;
+        if ($catalog->category === ItemCategory::SparepartExternal && ($list[$index]['supplied_by'] ?? 'WORKSHOP') === 'WORKSHOP') {
+            $list[$index]['supplied_by'] = 'EXTERNAL';
+        }
     }
 
     public function addServiceItem(): void
@@ -376,6 +381,7 @@ class JobWorkOrderForm extends Component
         $this->serviceItems[] = [
             'sales_order_item_id' => null,
             'catalog_item_id' => '',
+            'item_type' => 'jasa',
             'item_code' => '',
             'item_description' => '',
             'supplied_by' => 'WORKSHOP',
@@ -396,6 +402,7 @@ class JobWorkOrderForm extends Component
         $this->sparepartItems[] = [
             'sales_order_item_id' => null,
             'catalog_item_id' => '',
+            'item_type' => 'sparepart',
             'item_code' => '',
             'item_description' => '',
             'supplied_by' => 'WORKSHOP',
@@ -453,7 +460,7 @@ class JobWorkOrderForm extends Component
             if (trim((string) $row['item_description']) === '') {
                 continue;
             }
-            $row['item_type'] = 'sparepart';
+            $row['item_type'] = ($row['item_type'] ?? '') === 'sparepart_external' ? 'sparepart_external' : 'sparepart';
             $mergedItems[] = $row;
         }
 
@@ -512,7 +519,7 @@ class JobWorkOrderForm extends Component
 
         $catalogItems = CatalogItem::query()->where('is_active', true)->orderBy('name')->get();
         $serviceCatalogs = $catalogItems->where('category', ItemCategory::Jasa)->values();
-        $sparepartCatalogs = $catalogItems->where('category', ItemCategory::Sparepart)->values();
+        $sparepartCatalogs = $catalogItems->whereIn('category', [ItemCategory::Sparepart, ItemCategory::SparepartExternal])->values();
         $advisors = ServiceAdvisor::query()->where('is_active', true)->orderBy('name')->get();
         $selectedCustomer = $this->customer_id !== '' ? Customer::query()->find($this->customer_id) : null;
 

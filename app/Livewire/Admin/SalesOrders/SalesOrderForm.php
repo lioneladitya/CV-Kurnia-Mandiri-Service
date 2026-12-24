@@ -334,6 +334,7 @@ class SalesOrderForm extends Component
             'estimated_freight' => ['required', 'numeric', 'min:0'],
             'status' => ['required', Rule::in(array_column(SalesOrderStatus::cases(), 'value'))],
             'items' => ['required', 'array', 'min:1'],
+            'items.*.item_type' => ['nullable', Rule::in(['sparepart', 'sparepart_external', 'jasa'])],
             'items.*.item_code' => ['required', 'string', 'max:50'],
             'items.*.item_description' => ['required', 'string', 'max:255'],
             'items.*.qty' => ['required', 'numeric', 'gt:0'],

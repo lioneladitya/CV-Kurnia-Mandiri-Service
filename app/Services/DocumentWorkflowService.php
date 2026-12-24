@@ -1482,7 +1482,7 @@ class DocumentWorkflowService
     private function resolveItemType(array $line, ?int $catalogId): string
     {
         $type = strtolower(trim((string) ($line['item_type'] ?? '')));
-        if (in_array($type, ['jasa', 'sparepart'], true)) {
+        if (in_array($type, ['jasa', 'sparepart', 'sparepart_external'], true)) {
             return $type;
         }
 

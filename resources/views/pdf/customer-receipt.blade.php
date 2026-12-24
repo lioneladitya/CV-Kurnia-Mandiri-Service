@@ -3,7 +3,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Cust. Receipt - {{ $receipt->form_number }}</title>
+    <title>Kwitansi - {{ $receipt->form_number }}</title>
     @include('pdf.partials.styles')
 </head>
 <body>
@@ -24,7 +24,7 @@
                 </table>
             </td>
             <td style="width: 43%; vertical-align: top;">
-                <div class="doc-heading">Cust. Receipt</div>
+                <div class="doc-heading">Kwitansi</div>
                 <table class="meta-box">
                     <tr class="meta-row-border">
                         <td class="meta-col-left">

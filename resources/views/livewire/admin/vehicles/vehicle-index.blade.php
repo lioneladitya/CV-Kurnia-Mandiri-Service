@@ -11,12 +11,16 @@
 
     <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
         <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari No. Polisi, Merk, Tipe, No. Rangka, atau Pemilik..." class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-        <select wire:model.live="customerFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
-            <option value="">Semua Pemilik</option>
-            @foreach ($customers as $c)
-                <option value="{{ $c->id }}">{{ $c->name }}</option>
-            @endforeach
-        </select>
+        <div class="w-full sm:w-64">
+            <x-searchable-select
+                wire-model="customerFilter"
+                :live="true"
+                placeholder="Semua Pemilik"
+                search-placeholder="Cari nama pemilik..."
+                empty-label="Semua Pemilik"
+                :options="$customers->map(fn ($c) => ['value' => $c->id, 'label' => $c->name])->values()->all()"
+            />
+        </div>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
@@ -87,12 +91,13 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Pemilik (Pelanggan) *</label>
-                            <select wire:model="customer_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                                <option value="">-- Pilih Pelanggan --</option>
-                                @foreach ($customers as $c)
-                                    <option value="{{ $c->id }}">{{ $c->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select
+                                wire-model="customer_id"
+                                placeholder="-- Pilih Pelanggan --"
+                                search-placeholder="Cari nama pelanggan..."
+                                empty-label="-- Pilih Pelanggan --"
+                                :options="$customers->map(fn ($c) => ['value' => $c->id, 'label' => $c->name])->values()->all()"
+                            />
                             @error('customer_id') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
                         </div>
                         <div>
@@ -158,7 +163,7 @@
             <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                        <h3 class="text-base font-bold text-slate-900">Riwayat KM / ODO — {{ $odoVehicle->plate_number }}</h3>
+                        <h3 class="text-base font-bold text-slate-900">Riwayat KM / ODO - {{ $odoVehicle->plate_number }}</h3>
                         <p class="text-xs text-slate-500">{{ $odoVehicle->brand }} {{ $odoVehicle->model }} • {{ $odoVehicle->customer?->name }}</p>
                     </div>
                     <button type="button" wire:click="$set('showOdoModal', false)" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>

@@ -71,7 +71,7 @@ class CatalogItemIndex extends Component
         $validated = $this->validate([
             'code' => ['required', 'string', 'max:50', Rule::unique('catalog_items', 'code')->ignore($this->editingId)],
             'name' => ['required', 'string', 'max:255'],
-            'category' => ['required', Rule::in([ItemCategory::Jasa->value, ItemCategory::Sparepart->value])],
+            'category' => ['required', Rule::in(array_column(ItemCategory::cases(), 'value'))],
             'unit' => ['required', 'string', 'max:30'],
             'default_price' => ['required', 'numeric', 'min:0'],
             'requires_serial_number' => ['boolean'],

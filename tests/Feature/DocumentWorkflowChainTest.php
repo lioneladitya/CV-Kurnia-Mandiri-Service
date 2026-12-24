@@ -252,7 +252,7 @@ class DocumentWorkflowChainTest extends TestCase
         $this->assertStringContainsString('Total Invoice :', $invHtml);
 
         $crHtml = view('pdf.customer-receipt', ['receipt' => $receipt2->fresh(['customer', 'bankAccount', 'items']), 'setting' => $setting, 'logoDataUri' => null])->render();
-        $this->assertStringContainsString('Cust. Receipt', $crHtml);
+        $this->assertStringContainsString('Kwitansi', $crHtml);
         $this->assertStringContainsString('REGARDS', $crHtml);
         $this->assertStringContainsString('Memo', $crHtml);
 
