@@ -104,6 +104,7 @@
             {{-- Desktop CTAs --}}
             <div class="hidden lg:flex items-center gap-2.5 shrink-0">
                 <a href="{{ $waBookingUrl }}" target="_blank" rel="noopener noreferrer"
+                   title="Chat WhatsApp {{ $landingSetting->whatsapp_number }}"
                    :class="scrolled ? 'border-slate-300 text-slate-800 hover:border-kms-navy-800 hover:text-kms-navy-800 bg-white' : 'border-white/45 text-white hover:bg-white/15 bg-transparent'"
                    class="min-h-[44px] px-4 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 transition">
                     <span>WhatsApp</span>
@@ -148,6 +149,7 @@
             <a href="#kontak" @click="mobileMenuOpen = false" class="block min-h-[44px] px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-50">Kontak</a>
             <div class="pt-3 grid grid-cols-2 gap-2.5 border-t border-slate-100">
                 <a href="{{ $waBookingUrl }}" target="_blank" rel="noopener noreferrer"
+                   title="Chat WhatsApp {{ $landingSetting->whatsapp_number }}"
                    class="min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold inline-flex items-center justify-center">
                     WhatsApp
                 </a>
@@ -393,8 +395,8 @@
                             <div data-reveal="up" data-reveal-delay="300" class="py-4 flex items-start gap-3.5 transition-colors duration-200 hover:bg-slate-50/80 rounded-lg px-2 -mx-2">
                                 <span class="w-8 h-8 rounded-lg bg-kms-navy-50 text-kms-navy-800 font-heading text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">03</span>
                                 <div>
-                                    <h3 class="font-heading text-sm font-bold text-slate-900">Sistem Administrasi &amp; WO Terintegrasi</h3>
-                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Alur lengkap mulai Work Order (WO), Estimasi/SO, PKB, Faktur Penjualan, hingga Kuitansi Pelunasan.</p>
+                                    <h3 class="font-heading text-sm font-bold text-slate-900">Sistem Administrasi Bengkel Terintegrasi</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Alur lengkap mulai Estimasi &amp; Sales Order, PKB Bengkel, Faktur Penjualan, hingga Kwitansi Pelunasan.</p>
                                 </div>
                             </div>
                         </div>

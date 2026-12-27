@@ -3,14 +3,17 @@
 namespace App\Livewire\Admin\Receipts;
 
 use App\Enums\InvoicePaymentStatus;
+use App\Enums\ReceiptPaymentStatus;
 use App\Helpers\Terbilang;
 use App\Models\BankAccount;
 use App\Models\Customer;
+use App\Models\CustomerReceiptItem;
 use App\Models\SalesInvoice;
 use App\Models\WorkshopSetting;
 use App\Services\DocumentNumberService;
 use App\Services\DocumentWorkflowService;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -33,6 +36,7 @@ class ReceiptForm extends Component
     public string $rate = '1';
     public string $memo = '';
     public string $regards_name = '';
+    public string $payment_status = 'paid';
 
     public bool $chequeEdited = false;
     public bool $memoEdited = false;
@@ -155,21 +159,41 @@ class ReceiptForm extends Component
             ->orderBy('id')
             ->get();
 
-        $this->invoiceRows = $invoices->map(function (SalesInvoice $inv) use ($precheckInvoiceId): array {
-            $shouldSelect = $precheckInvoiceId !== null && (int) $inv->id === $precheckInvoiceId;
+        $pendingByInvoice = CustomerReceiptItem::query()
+            ->whereIn('sales_invoice_id', $invoices->pluck('id'))
+            ->whereHas('customerReceipt', fn (Builder $q) => $q
+                ->whereNull('deleted_at')
+                ->where('payment_status', ReceiptPaymentStatus::Pending->value))
+            ->selectRaw('sales_invoice_id, COALESCE(SUM(payment_amount + discount_amount), 0) as pending_settled')
+            ->groupBy('sales_invoice_id')
+            ->pluck('pending_settled', 'sales_invoice_id');
 
-            return [
-                'sales_invoice_id' => $inv->id,
-                'invoice_number' => $inv->invoice_number,
-                'invoice_date' => $inv->invoice_date->format('d/m/Y'),
-                'plate_number' => $inv->vehicle_plate_snapshot,
-                'total_invoice' => (float) $inv->total_invoice,
-                'owing_amount' => (float) $inv->owing_amount,
-                'selected' => $shouldSelect,
-                'payment_amount' => $shouldSelect ? (string) $inv->owing_amount : '0',
-                'discount_amount' => '0',
-            ];
-        })->all();
+        $this->invoiceRows = $invoices
+            ->map(function (SalesInvoice $inv) use ($precheckInvoiceId, $pendingByInvoice): ?array {
+                $pendingSettled = round((float) ($pendingByInvoice->get($inv->id) ?? 0), 2);
+                $availableOwing = max(0, round((float) $inv->owing_amount - $pendingSettled, 2));
+
+                if ($availableOwing <= 0.009) {
+                    return null;
+                }
+
+                $shouldSelect = $precheckInvoiceId !== null && (int) $inv->id === $precheckInvoiceId;
+
+                return [
+                    'sales_invoice_id' => $inv->id,
+                    'invoice_number' => $inv->invoice_number,
+                    'invoice_date' => $inv->invoice_date->format('d/m/Y'),
+                    'plate_number' => $inv->vehicle_plate_snapshot,
+                    'total_invoice' => (float) $inv->total_invoice,
+                    'owing_amount' => $availableOwing,
+                    'selected' => $shouldSelect,
+                    'payment_amount' => $shouldSelect ? (string) $availableOwing : '0',
+                    'discount_amount' => '0',
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
 
         $this->syncAutoFields();
     }
@@ -218,12 +242,17 @@ class ReceiptForm extends Component
         $cheque = round((float) ($this->cheque_amount ?: 0), 2);
         $overpay = max(0, round($cheque - $totalPayment, 2));
 
+        $terbilangText = trim(Terbilang::convert($cheque > 0 ? $cheque : $totalPayment));
+        if ($terbilangText !== '' && preg_match('/\brupiah$/i', $terbilangText) !== 1) {
+            $terbilangText .= ' rupiah';
+        }
+
         return [
             'total_owing' => $totalOwing,
             'total_discount' => $totalDiscount,
             'total_payment' => $totalPayment,
             'overpay' => $overpay,
-            'terbilang' => Terbilang::convert($cheque > 0 ? $cheque : $totalPayment),
+            'terbilang' => $terbilangText,
         ];
     }
 
@@ -238,6 +267,7 @@ class ReceiptForm extends Component
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
             'cheque_amount' => ['required', 'numeric', 'min:0'],
             'rate' => ['required', 'numeric', 'gt:0'],
+            'payment_status' => ['required', Rule::in(array_column(ReceiptPaymentStatus::cases(), 'value'))],
         ], [
             'customer_id.required' => 'Pelanggan wajib dipilih.',
             'bank_account_id.required' => 'Bank penerima wajib dipilih.',
@@ -267,6 +297,7 @@ class ReceiptForm extends Component
                 'rate' => $this->rate,
                 'memo' => $this->memo ?: null,
                 'regards_name' => $this->regards_name ?: null,
+                'payment_status' => $this->payment_status,
             ], $allocations, auth()->user());
 
             session()->flash('success', "Customer Receipt {$receipt->form_number} berhasil dicatat.");

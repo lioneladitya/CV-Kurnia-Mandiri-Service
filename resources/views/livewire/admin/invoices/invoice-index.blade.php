@@ -20,6 +20,10 @@
                 <option value="{{ $st->value }}">{{ $st->label() }}</option>
             @endforeach
         </select>
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-slate-50/70 hover:bg-slate-100 text-xs font-semibold text-slate-700 whitespace-nowrap cursor-pointer select-none">
+            <input type="checkbox" wire:model.live="withSignature" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <span>PDF dgn TTD &amp; Cap</span>
+        </label>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
@@ -60,7 +64,7 @@
                             </td>
                             <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                                 <a href="{{ route('admin.invoices.show', $inv) }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Lihat</a>
-                                <a href="{{ route('admin.invoices.pdf', $inv) }}" target="_blank" class="text-xs font-semibold text-slate-600 hover:text-slate-900">PDF</a>
+                                <a href="{{ route('admin.invoices.pdf', ['salesInvoice' => $inv, 'with_signature' => $withSignature ? 1 : null]) }}" target="_blank" class="text-xs font-semibold text-slate-600 hover:text-slate-900">PDF</a>
                                 @if ((float) $inv->owing_amount > 0)
                                     <a href="{{ route('admin.receipts.create', ['invoice_id' => $inv->id]) }}" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800">Bayar &rarr;</a>
                                 @endif

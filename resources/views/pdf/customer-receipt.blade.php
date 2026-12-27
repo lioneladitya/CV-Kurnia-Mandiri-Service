@@ -121,13 +121,20 @@
                 <table>
                     <tr>
                         <td class="say-label">Say :</td>
-                        <td class="say-box">{{ $receipt->terbilang }}</td>
+                        <td class="say-box">{{ $receipt->terbilang_rupiah }}</td>
                     </tr>
                 </table>
 
-                <div style="margin-top: 8px; padding-left: 36px;">
+                <div class="receipt-sig-wrap">
                     <div style="font-size: 9px; letter-spacing: 0.5px;">REGARDS</div>
-                    <div style="height: 56px;"></div>
+                    <div class="receipt-sig-space">
+                        @if (! empty($withSignature) && ! empty($signatureAssets['stamp']))
+                            <img src="{{ $signatureAssets['stamp'] }}" alt="Cap KM Service" class="receipt-stamp-overlay">
+                        @endif
+                        @if (! empty($withSignature) && ! empty($signatureAssets['approved']))
+                            <img src="{{ $signatureAssets['approved'] }}" alt="TTD Kwitansi" class="receipt-sig-img">
+                        @endif
+                    </div>
                     <div style="font-size: 9px; font-weight: bold;">{{ $receipt->regards_name ?: $setting->name }}</div>
                 </div>
             </td>

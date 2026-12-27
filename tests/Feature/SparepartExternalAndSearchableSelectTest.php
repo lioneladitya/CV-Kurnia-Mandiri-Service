@@ -7,8 +7,6 @@ use App\Enums\SalesOrderStatus;
 use App\Enums\UserRole;
 use App\Livewire\Admin\CatalogItems\CatalogItemIndex;
 use App\Livewire\Admin\Invoices\InvoiceShow;
-use App\Livewire\Admin\JobWorkOrders\JobWorkOrderForm;
-use App\Livewire\Admin\JobWorkOrders\JobWorkOrderShow;
 use App\Livewire\Admin\SalesOrders\SalesOrderForm;
 use App\Livewire\Admin\SalesOrders\SalesOrderShow;
 use App\Models\BankAccount;
@@ -109,7 +107,7 @@ class SparepartExternalAndSearchableSelectTest extends TestCase
             ->assertSee('Sparepart External');
     }
 
-    public function test_sparepart_external_flows_from_sales_order_through_wo_pkb_and_invoice(): void
+    public function test_sparepart_external_flows_from_sales_order_through_pkb_and_invoice(): void
     {
         $this->actingAs($this->admin);
 
@@ -143,16 +141,6 @@ class SparepartExternalAndSearchableSelectTest extends TestCase
         Livewire::test(SalesOrderShow::class, ['salesOrder' => $so])
             ->assertSee('Sparepart External');
 
-        $wo = $workflow->convertSalesOrderToJobWorkOrder($so, $this->admin);
-        $wo->load('items');
-
-        $this->assertSame(1, $wo->sparepartItems()->count());
-        $this->assertSame('sparepart_external', $wo->items->first()->item_type);
-        $this->assertEquals(5000000.00, (float) $wo->sparepart_total);
-
-        Livewire::test(JobWorkOrderShow::class, ['jobWorkOrder' => $wo])
-            ->assertSee('Sparepart External');
-
         $pkb = $workflow->convertSalesOrderToWorkOrder($so, $this->admin);
         $invoice = $workflow->convertWorkOrderToInvoice($pkb, $this->admin);
         $invoice->load('items');
@@ -167,32 +155,12 @@ class SparepartExternalAndSearchableSelectTest extends TestCase
             ->assertSee('Sparepart External');
     }
 
-    public function test_job_work_order_form_defaults_supplied_by_external_for_sparepart_external(): void
-    {
-        $this->actingAs($this->admin);
-
-        $externalCatalog = CatalogItem::query()->create([
-            'code' => 'SPX-BAN-02',
-            'name' => 'Ban Truk Bridgestone External',
-            'category' => ItemCategory::SparepartExternal,
-            'unit' => 'PCS',
-            'default_price' => 3200000,
-            'is_active' => true,
-        ]);
-
-        Livewire::test(JobWorkOrderForm::class)
-            ->set('sparepartItems.0.catalog_item_id', (string) $externalCatalog->id)
-            ->assertSet('sparepartItems.0.item_type', 'sparepart_external')
-            ->assertSet('sparepartItems.0.supplied_by', 'EXTERNAL');
-    }
-
     public function test_admin_form_pages_render_searchable_select_dropdowns(): void
     {
         $this->actingAs($this->admin);
 
         $routes = [
             route('admin.sales-orders.create'),
-            route('admin.wo.create'),
             route('admin.work-orders.create'),
             route('admin.invoices.create'),
             route('admin.receipts.create'),

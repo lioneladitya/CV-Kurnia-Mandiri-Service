@@ -47,18 +47,6 @@
                     </div>
                 @endif
 
-                @if ($results['jobWorkOrders']->isNotEmpty())
-                    <div class="p-2">
-                        <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Work Order (WO)</div>
-                        @foreach ($results['jobWorkOrders'] as $wo)
-                            <a href="{{ route('admin.wo.show', $wo) }}" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 text-xs">
-                                <span><strong class="font-mono text-slate-900">{{ $wo->wo_number }}</strong> ({{ $wo->vehicle_plate_snapshot }})</span>
-                                <span class="text-slate-500 truncate ml-2">{{ $wo->customer?->name }}</span>
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
-
                 @if ($results['workOrders']->isNotEmpty())
                     <div class="p-2">
                         <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">PKB Bengkel</div>

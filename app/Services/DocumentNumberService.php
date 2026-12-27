@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 class DocumentNumberService
 {
     public const TYPE_SALES_ORDER = 'sales_order';
-    public const TYPE_JOB_WORK_ORDER = 'job_work_order';
     public const TYPE_WORK_ORDER = 'work_order';
     public const TYPE_SALES_INVOICE = 'sales_invoice';
     public const TYPE_CUSTOMER_RECEIPT = 'customer_receipt';
@@ -26,22 +25,6 @@ class DocumentNumberService
         $seq = $this->peekNextSequence(self::TYPE_SALES_ORDER, 'GLOBAL');
 
         return $this->formatSalesOrderNumber($seq);
-    }
-
-    public function nextJobWorkOrderNumber(?CarbonInterface $date = null): string
-    {
-        $year = ($date ?? now())->format('Y');
-        $seq = $this->incrementSequence(self::TYPE_JOB_WORK_ORDER, $year);
-
-        return $this->formatJobWorkOrderNumber($year, $seq);
-    }
-
-    public function previewNextJobWorkOrderNumber(?CarbonInterface $date = null): string
-    {
-        $year = ($date ?? now())->format('Y');
-        $seq = $this->peekNextSequence(self::TYPE_JOB_WORK_ORDER, $year);
-
-        return $this->formatJobWorkOrderNumber($year, $seq);
     }
 
     public function nextWorkOrderNumber(?CarbonInterface $date = null): string
@@ -95,11 +78,6 @@ class DocumentNumberService
     private function formatSalesOrderNumber(int $seq): string
     {
         return 'ESTKMS' . str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
-    }
-
-    private function formatJobWorkOrderNumber(string $year, int $seq): string
-    {
-        return sprintf('WO %s/%s', $year, str_pad((string) $seq, 5, '0', STR_PAD_LEFT));
     }
 
     private function formatWorkOrderNumber(string $year, int $seq): string

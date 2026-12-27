@@ -10,7 +10,6 @@ class WorkOrderItem extends Model
     protected $fillable = [
         'work_order_id',
         'sales_order_item_id',
-        'job_work_order_item_id',
         'catalog_item_id',
         'sort_order',
         'item_code',
@@ -37,11 +36,6 @@ class WorkOrderItem extends Model
     public function salesOrderItem(): BelongsTo
     {
         return $this->belongsTo(SalesOrderItem::class);
-    }
-
-    public function jobWorkOrderItem(): BelongsTo
-    {
-        return $this->belongsTo(JobWorkOrderItem::class);
     }
 
     public function catalogItem(): BelongsTo

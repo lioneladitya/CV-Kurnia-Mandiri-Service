@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ReceiptPaymentStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,8 @@ class CustomerReceipt extends Model
         'terbilang',
         'memo',
         'regards_name',
+        'payment_status',
+        'paid_at',
     ];
 
     protected function casts(): array
@@ -44,7 +47,33 @@ class CustomerReceipt extends Model
             'total_discount' => 'decimal:2',
             'total_payment' => 'decimal:2',
             'overpay' => 'decimal:2',
+            'payment_status' => ReceiptPaymentStatus::class,
+            'paid_at' => 'datetime',
         ];
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payment_status === ReceiptPaymentStatus::Paid;
+    }
+
+    public function isPending(): bool
+    {
+        return $this->payment_status === ReceiptPaymentStatus::Pending;
+    }
+
+    public function getTerbilangRupiahAttribute(): string
+    {
+        $text = trim((string) $this->terbilang);
+        if ($text === '') {
+            return '';
+        }
+
+        if (preg_match('/\brupiah$/i', $text) === 1) {
+            return $text;
+        }
+
+        return $text . ' rupiah';
     }
 
     public function customer(): BelongsTo

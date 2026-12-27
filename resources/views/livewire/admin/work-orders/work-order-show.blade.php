@@ -36,10 +36,14 @@
                 </button>
             @endif
 
-            <a href="{{ route('admin.work-orders.pdf', $workOrder) }}" target="_blank" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" wire:model.live="withSignature" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span>Sertakan TTD &amp; Cap</span>
+            </label>
+            <a href="{{ route('admin.work-orders.pdf', ['workOrder' => $workOrder, 'with_signature' => $withSignature ? 1 : null]) }}" target="_blank" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
                 Cetak PDF
             </a>
-            <a href="{{ route('admin.work-orders.pdf', ['workOrder' => $workOrder, 'download' => 1]) }}" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
+            <a href="{{ route('admin.work-orders.pdf', ['workOrder' => $workOrder, 'download' => 1, 'with_signature' => $withSignature ? 1 : null]) }}" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
                 Download PDF
             </a>
 
@@ -55,7 +59,6 @@
     <x-workflow-stepper
         current="pkb"
         :sales-order="$workOrder->salesOrder"
-        :job-work-order="$workOrder->jobWorkOrder"
         :work-order="$workOrder"
         :sales-invoice="$workOrder->salesInvoice"
     />
@@ -144,6 +147,4 @@
             </div>
         </div>
     </div>
-
-    <livewire:admin.billing-dossier-panel :work-order-id="$workOrder->id" />
 </div>

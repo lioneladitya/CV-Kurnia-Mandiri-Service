@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\InvoicePaymentStatus;
-use App\Enums\JobWorkOrderStatus;
+use App\Enums\ReceiptPaymentStatus;
 use App\Enums\SalesOrderStatus;
 use App\Enums\WorkOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\CustomerReceipt;
-use App\Models\JobWorkOrder;
 use App\Models\SalesInvoice;
 use App\Models\SalesOrder;
 use App\Models\WorkOrder;
@@ -36,12 +35,9 @@ class DashboardController extends Controller
             ->whereIn('status', [SalesOrderStatus::Draft->value, SalesOrderStatus::PendingApproval->value])
             ->count();
 
-        $activeWoCount = JobWorkOrder::query()
-            ->whereIn('status', [
-                JobWorkOrderStatus::Draft->value,
-                JobWorkOrderStatus::Approved->value,
-                JobWorkOrderStatus::InProgress->value,
-            ])
+        $approvedSoCount = SalesOrder::query()
+            ->where('status', SalesOrderStatus::Approved->value)
+            ->whereDoesntHave('workOrders', fn ($q) => $q->where('status', '!=', WorkOrderStatus::Cancelled->value))
             ->count();
 
         $totalOwing = (float) SalesInvoice::query()
@@ -63,10 +59,12 @@ class DashboardController extends Controller
             ->sum('total_invoice');
 
         $monthlyIncome = (float) CustomerReceipt::query()
+            ->where('payment_status', ReceiptPaymentStatus::Paid->value)
             ->whereBetween('payment_date', [$startOfMonth, $endOfMonth])
             ->sum('total_payment');
 
         $monthlyReceiptsCount = CustomerReceipt::query()
+            ->where('payment_status', ReceiptPaymentStatus::Paid->value)
             ->whereBetween('payment_date', [$startOfMonth, $endOfMonth])
             ->count();
 
@@ -75,7 +73,6 @@ class DashboardController extends Controller
             : ($monthlyIncome > 0 ? 100 : 0);
 
         $pipelineCounts = [
-            'wo' => JobWorkOrder::query()->where('status', '!=', JobWorkOrderStatus::Cancelled->value)->count(),
             'so' => SalesOrder::query()->where('status', '!=', SalesOrderStatus::Cancelled->value)->count(),
             'pkb' => WorkOrder::query()->where('status', '!=', WorkOrderStatus::Cancelled->value)->count(),
             'invoice' => SalesInvoice::query()->count(),
@@ -89,6 +86,7 @@ class DashboardController extends Controller
             ->groupBy(fn ($row) => $row->invoice_date->format('Y-m'));
 
         $receiptRows = CustomerReceipt::query()
+            ->where('payment_status', ReceiptPaymentStatus::Paid->value)
             ->whereBetween('payment_date', [$sixMonthsStart, $endOfMonth])
             ->get(['payment_date', 'total_payment'])
             ->groupBy(fn ($row) => $row->payment_date->format('Y-m'));
@@ -116,19 +114,13 @@ class DashboardController extends Controller
             return $row;
         }, $rawTrend);
 
-        $incompleteQuery = JobWorkOrder::query()
-            ->with(['customer', 'vehicle'])
-            ->where('status', '!=', JobWorkOrderStatus::Cancelled->value)
-            ->where(function ($sub) {
-                $sub->where('checklist_wo_stamped', false)
-                    ->orWhere('checklist_bank_statement', false)
-                    ->orWhere('checklist_service_receipt', false)
-                    ->orWhere('checklist_billing_name', false);
-            });
+        $pendingReceiptsQuery = CustomerReceipt::query()
+            ->with(['customer', 'bankAccount'])
+            ->where('payment_status', ReceiptPaymentStatus::Pending->value);
 
-        $incompleteBillingCount = (clone $incompleteQuery)->count();
-        $incompleteBillingWos = (clone $incompleteQuery)
-            ->orderByDesc('request_date')
+        $pendingReceiptsCount = (clone $pendingReceiptsQuery)->count();
+        $pendingReceipts = (clone $pendingReceiptsQuery)
+            ->orderByDesc('payment_date')
             ->orderByDesc('id')
             ->limit(5)
             ->get();
@@ -161,7 +153,7 @@ class DashboardController extends Controller
             'activePkbCount' => $activePkbCount,
             'completedPkbPendingInvoiceCount' => $completedPkbPendingInvoiceCount,
             'pendingSoCount' => $pendingSoCount,
-            'activeWoCount' => $activeWoCount,
+            'approvedSoCount' => $approvedSoCount,
             'totalOwing' => $totalOwing,
             'unpaidInvoicesCount' => $unpaidInvoicesCount,
             'overdueInvoicesCount' => $overdueInvoicesCount,
@@ -171,8 +163,8 @@ class DashboardController extends Controller
             'collectionRate' => $collectionRate,
             'pipelineCounts' => $pipelineCounts,
             'monthlyTrend' => $monthlyTrend,
-            'incompleteBillingCount' => $incompleteBillingCount,
-            'incompleteBillingWos' => $incompleteBillingWos,
+            'pendingReceiptsCount' => $pendingReceiptsCount,
+            'pendingReceipts' => $pendingReceipts,
             'activeWorkOrders' => $activeWorkOrders,
             'unpaidInvoices' => $unpaidInvoices,
             'recentSalesOrders' => $recentSalesOrders,

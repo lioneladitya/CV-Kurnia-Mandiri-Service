@@ -30,14 +30,8 @@
                 </button>
             @endif
 
-            @if ($salesOrder->canConvertToJobWorkOrder())
-                <button type="button" wire:click="convertToJobWorkOrder" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer">
-                    Konversi ke Work Order (WO) &rarr;
-                </button>
-            @endif
-
             @if ($salesOrder->canConvertToWorkOrder())
-                <button type="button" wire:click="convertToWorkOrder" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-xs cursor-pointer">
+                <button type="button" wire:click="convertToWorkOrder" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer">
                     Konversi ke PKB &rarr;
                 </button>
             @endif
@@ -67,7 +61,6 @@
     <x-workflow-stepper
         current="so"
         :sales-order="$salesOrder"
-        :job-work-order="$linkedWo"
         :work-order="$linkedPkb"
         :sales-invoice="$linkedInvoice"
     />
@@ -164,6 +157,4 @@
             </div>
         </div>
     </div>
-
-    <livewire:admin.billing-dossier-panel :sales-order-id="$salesOrder->id" />
 </div>

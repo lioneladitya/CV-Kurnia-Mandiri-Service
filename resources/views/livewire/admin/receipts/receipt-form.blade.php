@@ -76,6 +76,20 @@
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Rate</label>
                 <input type="number" step="0.0001" wire:model="rate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             </div>
+
+            <div class="sm:col-span-2 lg:col-span-4">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Status Pembayaran Kwitansi *</label>
+                <select wire:model.live="payment_status" class="w-full sm:max-w-md rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+                    <option value="paid">Terbayar Lunas (Uang Sudah Masuk)</option>
+                    <option value="pending">Proses Pembayaran / Lampiran Tagihan (Belum Lunas)</option>
+                </select>
+                @if ($payment_status === 'pending')
+                    <div class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-800">
+                        Kwitansi ini akan tercatat sebagai <strong>Proses Pembayaran</strong>. Saldo tagihan faktur dan pemasukan dashboard belum berkurang/bertambah sampai Anda menandainya <strong>Terbayar Lunas</strong>.
+                    </div>
+                @endif
+                @error('payment_status') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
+            </div>
         </div>
     </div>
 

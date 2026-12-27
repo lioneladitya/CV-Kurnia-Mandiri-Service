@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\BillingDossierController;
 use App\Http\Controllers\Admin\CustomerLogoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PdfExportController;
@@ -12,9 +11,6 @@ use App\Livewire\Admin\Customers\CustomerIndex;
 use App\Livewire\Admin\Invoices\InvoiceForm;
 use App\Livewire\Admin\Invoices\InvoiceIndex;
 use App\Livewire\Admin\Invoices\InvoiceShow;
-use App\Livewire\Admin\JobWorkOrders\JobWorkOrderForm;
-use App\Livewire\Admin\JobWorkOrders\JobWorkOrderIndex;
-use App\Livewire\Admin\JobWorkOrders\JobWorkOrderShow;
 use App\Livewire\Admin\Landing\LandingPageManager;
 use App\Livewire\Admin\Receipts\ReceiptForm;
 use App\Livewire\Admin\Receipts\ReceiptIndex;
@@ -60,14 +56,6 @@ Route::prefix('admin')
         Route::get('/sales-orders/{salesOrder}', SalesOrderShow::class)->name('sales-orders.show');
         Route::get('/sales-orders/{salesOrder}/edit', SalesOrderForm::class)->name('sales-orders.edit');
         Route::get('/sales-orders/{salesOrder}/pdf', [PdfExportController::class, 'salesOrder'])->name('sales-orders.pdf');
-
-        // 2. Work Order (WO)
-        Route::get('/wo', JobWorkOrderIndex::class)->name('wo.index');
-        Route::get('/wo/create', JobWorkOrderForm::class)->name('wo.create');
-        Route::get('/wo/{jobWorkOrder}', JobWorkOrderShow::class)->name('wo.show');
-        Route::get('/wo/{jobWorkOrder}/edit', JobWorkOrderForm::class)->name('wo.edit');
-        Route::get('/wo/{jobWorkOrder}/pdf', [PdfExportController::class, 'jobWorkOrder'])->name('wo.pdf');
-        Route::get('/wo/{jobWorkOrder}/file/{slot}', [BillingDossierController::class, 'download'])->name('wo.file');
 
         // Surat Pernyataan Rekening Bank
         Route::get('/bank-statement/pdf', [PdfExportController::class, 'bankStatement'])->name('bank-statement.pdf');

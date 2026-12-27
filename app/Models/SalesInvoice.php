@@ -18,7 +18,6 @@ class SalesInvoice extends Model
         'invoice_date',
         'due_date',
         'sales_order_id',
-        'job_work_order_id',
         'work_order_id',
         'customer_id',
         'vehicle_id',
@@ -77,11 +76,6 @@ class SalesInvoice extends Model
     public function salesOrder(): BelongsTo
     {
         return $this->belongsTo(SalesOrder::class);
-    }
-
-    public function jobWorkOrder(): BelongsTo
-    {
-        return $this->belongsTo(JobWorkOrder::class);
     }
 
     public function workOrder(): BelongsTo

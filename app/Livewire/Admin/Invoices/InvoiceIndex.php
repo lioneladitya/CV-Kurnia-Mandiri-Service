@@ -23,6 +23,7 @@ class InvoiceIndex extends Component
     #[Url(except: '')]
     public string $search = '';
     public string $statusFilter = '';
+    public bool $withSignature = false;
     public ?string $feedbackSuccess = null;
     public ?string $feedbackError = null;
 

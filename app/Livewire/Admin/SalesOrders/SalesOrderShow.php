@@ -37,17 +37,6 @@ class SalesOrderShow extends Component
         }
     }
 
-    public function convertToJobWorkOrder(DocumentWorkflowService $workflow): void
-    {
-        try {
-            $wo = $workflow->convertSalesOrderToJobWorkOrder($this->salesOrder, auth()->user());
-            session()->flash('success', "Berhasil konversi ke Work Order {$wo->wo_number}.");
-            $this->redirectRoute('admin.wo.show', $wo);
-        } catch (DomainException $e) {
-            session()->flash('error', $e->getMessage());
-        }
-    }
-
     public function convertToWorkOrder(DocumentWorkflowService $workflow): void
     {
         try {
@@ -89,17 +78,14 @@ class SalesOrderShow extends Component
             'vehicle',
             'serviceAdvisor',
             'items',
-            'activeJobWorkOrder.activeWorkOrder.salesInvoice',
             'activeWorkOrder.salesInvoice',
             'salesInvoices',
         ]);
 
-        $linkedWo = $this->salesOrder->activeJobWorkOrder;
-        $linkedPkb = $this->salesOrder->activeWorkOrder ?? $linkedWo?->activeWorkOrder;
+        $linkedPkb = $this->salesOrder->activeWorkOrder;
         $linkedInvoice = $linkedPkb?->salesInvoice ?? $this->salesOrder->salesInvoices->first();
 
         return view('livewire.admin.sales-orders.sales-order-show', [
-            'linkedWo' => $linkedWo,
             'linkedPkb' => $linkedPkb,
             'linkedInvoice' => $linkedInvoice,
         ]);

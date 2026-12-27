@@ -4,7 +4,6 @@ namespace App\Livewire\Admin;
 
 use App\Models\Customer;
 use App\Models\CustomerReceipt;
-use App\Models\JobWorkOrder;
 use App\Models\SalesInvoice;
 use App\Models\SalesOrder;
 use App\Models\Vehicle;
@@ -27,7 +26,6 @@ class GlobalSearch extends Component
         $results = [
             'vehicles' => collect(),
             'salesOrders' => collect(),
-            'jobWorkOrders' => collect(),
             'workOrders' => collect(),
             'invoices' => collect(),
             'receipts' => collect(),
@@ -45,13 +43,6 @@ class GlobalSearch extends Component
                 ->with('customer')
                 ->search($term)
                 ->orderByDesc('so_date')
-                ->limit(4)
-                ->get();
-
-            $results['jobWorkOrders'] = JobWorkOrder::query()
-                ->with('customer')
-                ->search($term)
-                ->orderByDesc('request_date')
                 ->limit(4)
                 ->get();
 

@@ -7,13 +7,13 @@
             Cek Status Pengerjaan Kendaraan
         </h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-            Masukkan Nomor Polisi kendaraan atau Nomor WO / PKB untuk memantau tahap pengerjaan unit Anda secara langsung.
+            Masukkan Nomor Polisi kendaraan atau Nomor PKB / SO untuk memantau tahap pengerjaan unit Anda secara langsung.
         </p>
     </div>
 
     <form wire:submit="checkStatus" class="space-y-3" novalidate>
         <label for="service-status-query" class="block text-xs font-semibold text-slate-700">
-            Nomor Polisi atau Nomor WO / PKB
+            Nomor Polisi atau Nomor PKB / SO
         </label>
         <div class="flex flex-col sm:flex-row gap-2.5">
             <div class="relative flex-1">
@@ -21,7 +21,7 @@
                     id="service-status-query"
                     type="text"
                     wire:model="query"
-                    placeholder="Contoh: B 9858 SCP atau WO 2026/89242"
+                    placeholder="Contoh: B 9858 SCP atau PKB/26/1099"
                     class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-2.5 text-sm font-mono text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:bg-white focus:border-kms-navy-800 focus:outline-none transition"
                 >
             </div>
@@ -75,7 +75,7 @@
                     <div class="space-y-1">
                         <div class="text-sm font-bold text-slate-900">Data pengerjaan tidak ditemukan</div>
                         <p class="text-xs text-slate-700 leading-relaxed">
-                            Periksa kembali penulisan Nomor Polisi atau Nomor WO / PKB Anda, atau hubungi Service Advisor kami melalui WhatsApp.
+                            Periksa kembali penulisan Nomor Polisi atau Nomor PKB / SO Anda, atau hubungi Service Advisor kami melalui WhatsApp.
                         </p>
                     </div>
                 </div>

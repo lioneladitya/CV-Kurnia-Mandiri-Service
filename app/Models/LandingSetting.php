@@ -29,16 +29,16 @@ class LandingSetting extends Model
             'about_description' => 'CV. KURNIA MANDIRI SERVICE melayani perawatan berkala, perbaikan mekanikal, overhaul mesin dan kopling, kelistrikan, serta penyediaan suku cadang resmi untuk kendaraan operasional perusahaan maupun perorangan di Bandar Lampung.',
             'about_image_path' => 'images/landing/about-workshop.jpg',
             'address' => 'Jl. Hj. Komarudin, depan Perum Glora Persada, Rajabasa, Bandar Lampung',
-            'whatsapp_number' => '082277662112',
+            'whatsapp_number' => '+62 822-7766-2112',
             'operating_hours' => 'Senin - Sabtu, 08:00 - 17:00 WIB',
             'google_maps_url' => 'https://maps.google.com/?q=Jl.+Hj.+Komarudin+Rajabasa+Bandar+Lampung',
-            'footer_text' => 'Mitra terpercaya perawatan kendaraan niaga dan armada perusahaan dengan sistem Work Order, PKB, dan penagihan transparan.',
+            'footer_text' => 'Mitra terpercaya perawatan kendaraan niaga dan armada perusahaan dengan sistem Estimasi/SO, PKB, dan penagihan transparan.',
         ]);
     }
 
     public function whatsappUrl(?string $message = null): string
     {
-        $digits = preg_replace('/\D+/', '', (string) $this->whatsapp_number) ?: '082277662112';
+        $digits = preg_replace('/\D+/', '', (string) $this->whatsapp_number) ?: '6282277662112';
         if (str_starts_with($digits, '0')) {
             $digits = '62' . substr($digits, 1);
         } elseif (! str_starts_with($digits, '62')) {

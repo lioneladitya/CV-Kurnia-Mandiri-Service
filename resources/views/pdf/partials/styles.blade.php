@@ -188,9 +188,23 @@
         font-size: 9px;
         font-weight: bold;
     }
+    .sig-wrap {
+        position: relative;
+        width: 100%;
+    }
+    .sig-stamp-overlay {
+        position: absolute;
+        left: 2%;
+        top: 4px;
+        width: 45%;
+        height: auto;
+        z-index: 1;
+    }
     .sig-grid {
+        position: relative;
         width: 100%;
         margin-top: 12px;
+        z-index: 2;
     }
     .sig-grid td {
         vertical-align: top;
@@ -198,12 +212,55 @@
         padding-right: 8px;
     }
     .sig-line {
+        position: relative;
         border-bottom: 1px solid #333333;
         height: 36px;
         margin-right: 10px;
     }
+    .sig-img-prepared {
+        position: absolute;
+        left: 2px;
+        bottom: -5px;
+        height: 36px;
+        width: auto;
+        z-index: 2;
+    }
+    .sig-img-approved {
+        position: absolute;
+        left: -2px;
+        bottom: -6px;
+        height: 42px;
+        width: auto;
+        z-index: 2;
+    }
     .sig-name {
         padding-top: 2px;
         font-size: 8.5px;
+    }
+    .receipt-sig-wrap {
+        position: relative;
+        margin-top: 8px;
+        padding-left: 36px;
+        width: 220px;
+    }
+    .receipt-sig-space {
+        position: relative;
+        height: 56px;
+    }
+    .receipt-stamp-overlay {
+        position: absolute;
+        left: -12px;
+        top: 6px;
+        width: 128px;
+        height: auto;
+        z-index: 1;
+    }
+    .receipt-sig-img {
+        position: absolute;
+        left: 38px;
+        top: 2px;
+        height: 48px;
+        width: auto;
+        z-index: 2;
     }
 </style>

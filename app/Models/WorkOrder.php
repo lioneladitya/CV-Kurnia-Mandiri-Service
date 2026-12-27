@@ -18,7 +18,6 @@ class WorkOrder extends Model
         'pkb_number',
         'job_date',
         'sales_order_id',
-        'job_work_order_id',
         'customer_id',
         'vehicle_id',
         'service_advisor_id',
@@ -52,11 +51,6 @@ class WorkOrder extends Model
     public function salesOrder(): BelongsTo
     {
         return $this->belongsTo(SalesOrder::class);
-    }
-
-    public function jobWorkOrder(): BelongsTo
-    {
-        return $this->belongsTo(JobWorkOrder::class);
     }
 
     public function customer(): BelongsTo

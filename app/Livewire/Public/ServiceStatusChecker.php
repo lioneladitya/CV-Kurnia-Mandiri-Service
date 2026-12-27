@@ -2,10 +2,8 @@
 
 namespace App\Livewire\Public;
 
-use App\Enums\JobWorkOrderStatus;
 use App\Enums\SalesOrderStatus;
 use App\Enums\WorkOrderStatus;
-use App\Models\JobWorkOrder;
 use App\Models\LandingSetting;
 use App\Models\SalesOrder;
 use App\Models\WorkOrder;
@@ -25,8 +23,8 @@ class ServiceStatusChecker extends Component
         $this->validate([
             'query' => ['required', 'string', 'min:3', 'max:60'],
         ], [
-            'query.required' => 'Masukkan Nomor Polisi atau Nomor WO / PKB terlebih dahulu.',
-            'query.min' => 'Minimal masukkan 3 karakter (contoh: B 9858 SCP atau WO 2026/89242).',
+            'query.required' => 'Masukkan Nomor Polisi atau Nomor PKB / SO terlebih dahulu.',
+            'query.min' => 'Minimal masukkan 3 karakter (contoh: B 9858 SCP atau PKB/26/1099).',
         ]);
 
         $term = trim($this->query);
@@ -81,44 +79,7 @@ class ServiceStatusChecker extends Component
             ];
         }
 
-        // 2. Include Work Orders that do not have an active PKB yet
-        if (count($matched) < 3) {
-            $wos = JobWorkOrder::query()
-                ->with(['vehicle', 'activeWorkOrder'])
-                ->where('status', '!=', JobWorkOrderStatus::Cancelled->value)
-                ->whereDoesntHave('activeWorkOrder')
-                ->where(function ($q) use ($like, $compact) {
-                    $q->whereRaw('LOWER(wo_number) LIKE ?', [$like])
-                        ->orWhereRaw('LOWER(vehicle_plate_snapshot) LIKE ?', [$like])
-                        ->orWhereRaw("REPLACE(REPLACE(LOWER(vehicle_plate_snapshot), ' ', ''), '-', '') LIKE ?", [$compact]);
-                })
-                ->orderByDesc('request_date')
-                ->orderByDesc('id')
-                ->limit(3 - count($matched))
-                ->get();
-
-            foreach ($wos as $wo) {
-                $stage = match ($wo->status) {
-                    JobWorkOrderStatus::Draft => 1,
-                    JobWorkOrderStatus::Approved => 2,
-                    JobWorkOrderStatus::InProgress => 3,
-                    JobWorkOrderStatus::Completed => 4,
-                    default => 1,
-                };
-
-                $matched[] = [
-                    'plate_number' => $wo->vehicle_plate_snapshot,
-                    'vehicle_type' => trim(($wo->vehicle?->brand ?? '') . ' ' . ($wo->vehicle?->model ?? '')) ?: ($wo->vehicle_description_snapshot ?: 'Unit Kendaraan'),
-                    'document_number' => $wo->wo_number,
-                    'document_type' => 'Work Order (WO)',
-                    'status_label' => $wo->status->label(),
-                    'stage_step' => $stage,
-                    'updated_at_display' => $wo->updated_at?->translatedFormat('d M Y, H:i') . ' WIB',
-                ];
-            }
-        }
-
-        // 3. Fallback to Sales Order when no PKB/WO exists
+        // 2. Fallback to Sales Order when no PKB exists
         if (count($matched) === 0) {
             $sos = SalesOrder::query()
                 ->with('vehicle')

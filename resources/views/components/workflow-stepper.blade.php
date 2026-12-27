@@ -1,7 +1,6 @@
 @props([
     'current' => 'so',
     'salesOrder' => null,
-    'jobWorkOrder' => null,
     'workOrder' => null,
     'salesInvoice' => null,
     'receipt' => null,
@@ -10,16 +9,8 @@
 @php
     $steps = [
         [
-            'key' => 'wo',
-            'number' => 1,
-            'label' => 'Work Order (WO)',
-            'number_text' => $jobWorkOrder?->wo_number,
-            'url' => $jobWorkOrder ? route('admin.wo.show', $jobWorkOrder) : null,
-            'active' => $current === 'wo',
-        ],
-        [
             'key' => 'so',
-            'number' => 2,
+            'number' => 1,
             'label' => 'Estimasi & SO',
             'number_text' => $salesOrder?->so_number,
             'url' => $salesOrder ? route('admin.sales-orders.show', $salesOrder) : null,
@@ -27,7 +18,7 @@
         ],
         [
             'key' => 'pkb',
-            'number' => 3,
+            'number' => 2,
             'label' => 'PKB Bengkel',
             'number_text' => $workOrder?->pkb_number,
             'url' => $workOrder ? route('admin.work-orders.show', $workOrder) : null,
@@ -35,7 +26,7 @@
         ],
         [
             'key' => 'invoice',
-            'number' => 4,
+            'number' => 3,
             'label' => 'Sales Invoice',
             'number_text' => $salesInvoice?->invoice_number,
             'url' => $salesInvoice ? route('admin.invoices.show', $salesInvoice) : null,
@@ -43,7 +34,7 @@
         ],
         [
             'key' => 'receipt',
-            'number' => 5,
+            'number' => 4,
             'label' => 'Customer Receipt',
             'number_text' => $receipt?->form_number,
             'url' => $receipt ? route('admin.receipts.show', $receipt) : null,
@@ -54,7 +45,7 @@
 
 <div class="bg-white border border-kms-navy-100/90 rounded-2xl p-4 shadow-2xs">
     <div class="text-[11px] font-bold uppercase tracking-wider text-kms-navy-800/70 mb-3">Rantai Dokumen Bengkel</div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         @foreach ($steps as $step)
             @php
                 $cardClass = $step['active']

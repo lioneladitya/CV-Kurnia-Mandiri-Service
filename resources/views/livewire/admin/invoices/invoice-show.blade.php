@@ -25,10 +25,14 @@
                 </a>
             @endif
 
-            <a href="{{ route('admin.invoices.pdf', $salesInvoice) }}" target="_blank" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" wire:model.live="withSignature" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span>Sertakan TTD &amp; Cap</span>
+            </label>
+            <a href="{{ route('admin.invoices.pdf', ['salesInvoice' => $salesInvoice, 'with_signature' => $withSignature ? 1 : null]) }}" target="_blank" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
                 Cetak PDF
             </a>
-            <a href="{{ route('admin.invoices.pdf', ['salesInvoice' => $salesInvoice, 'download' => 1]) }}" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
+            <a href="{{ route('admin.invoices.pdf', ['salesInvoice' => $salesInvoice, 'download' => 1, 'with_signature' => $withSignature ? 1 : null]) }}" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
                 Download PDF
             </a>
 
@@ -44,7 +48,6 @@
     <x-workflow-stepper
         current="invoice"
         :sales-order="$salesInvoice->salesOrder"
-        :job-work-order="$salesInvoice->jobWorkOrder"
         :work-order="$salesInvoice->workOrder"
         :sales-invoice="$salesInvoice"
         :receipt="$salesInvoice->receiptItems->first()?->customerReceipt"
@@ -157,6 +160,7 @@
                         <th class="px-4 py-2.5 text-left">Form No.</th>
                         <th class="px-4 py-2.5 text-left">Tgl Bayar</th>
                         <th class="px-4 py-2.5 text-left">Bank Penerima</th>
+                        <th class="px-4 py-2.5 text-center">Status</th>
                         <th class="px-4 py-2.5 text-right">Pembayaran</th>
                         <th class="px-4 py-2.5 text-right">Diskon</th>
                     </tr>
@@ -169,6 +173,11 @@
                             </td>
                             <td class="px-4 py-2.5 text-xs">{{ $ritem->customerReceipt->payment_date->format('d/m/Y') }}</td>
                             <td class="px-4 py-2.5 text-xs">{{ $ritem->customerReceipt->bankAccount?->bank_name }}</td>
+                            <td class="px-4 py-2.5 text-center whitespace-nowrap">
+                                <span class="px-2 py-0.5 text-[11px] font-medium rounded-full border {{ $ritem->customerReceipt->payment_status->badgeClass() }}">
+                                    {{ $ritem->customerReceipt->payment_status->label() }}
+                                </span>
+                            </td>
                             <td class="px-4 py-2.5 text-right font-semibold text-emerald-700 tabular-nums">{{ Terbilang::formatCurrency($ritem->payment_amount) }}</td>
                             <td class="px-4 py-2.5 text-right text-slate-600 tabular-nums">{{ Terbilang::formatCurrency($ritem->discount_amount) }}</td>
                         </tr>
@@ -177,6 +186,4 @@
             </table>
         </div>
     @endif
-
-    <livewire:admin.billing-dossier-panel :sales-invoice-id="$salesInvoice->id" />
 </div>

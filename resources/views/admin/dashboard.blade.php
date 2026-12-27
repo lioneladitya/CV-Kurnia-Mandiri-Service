@@ -19,17 +19,17 @@
                     </div>
                     <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">Dashboard Operasional Bengkel</h1>
                     <p class="text-xs sm:text-sm text-blue-50 max-w-2xl leading-relaxed">
-                        Selamat bertugas, <strong class="text-white">{{ auth()->user()->name ?? 'Admin' }}</strong> — pantau unit aktif, kelengkapan berkas penagihan WO, piutang berjalan, dan pemasukan bulan {{ now()->translatedFormat('F Y') }}.
+                        Selamat bertugas, <strong class="text-white">{{ auth()->user()->name ?? 'Admin' }}</strong> - pantau unit aktif, piutang berjalan, kwitansi dalam proses pembayaran, dan pemasukan bulan {{ now()->translatedFormat('F Y') }}.
                     </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                    <a href="{{ route('admin.wo.create') }}" class="kms-shine px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-kms-navy-800 text-xs font-bold shadow-md inline-flex items-center gap-1.5 transition">
+                    <a href="{{ route('admin.sales-orders.create') }}" class="kms-shine px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-kms-navy-800 text-xs font-bold shadow-md inline-flex items-center gap-1.5 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        Buat Work Order (WO)
+                        Buat Estimasi / SO
                     </a>
-                    <a href="{{ route('admin.sales-orders.create') }}" class="px-4 py-2.5 rounded-xl bg-white/18 hover:bg-white/28 border border-white/30 text-white text-xs font-semibold backdrop-blur-xs transition-all duration-150 hover:-translate-y-0.5">
-                        + Estimasi / SO
+                    <a href="{{ route('admin.work-orders.create') }}" class="px-4 py-2.5 rounded-xl bg-white/18 hover:bg-white/28 border border-white/30 text-white text-xs font-semibold backdrop-blur-xs transition-all duration-150 hover:-translate-y-0.5">
+                        + PKB Bengkel
                     </a>
                     <a href="{{ route('admin.receipts.create') }}" class="kms-shine px-4 py-2.5 rounded-xl bg-sky-400/30 hover:bg-sky-400/45 border border-white/35 text-white text-xs font-semibold shadow-sm backdrop-blur-xs transition-all duration-150 hover:-translate-y-0.5">
                         + Catat Pembayaran
@@ -98,27 +98,27 @@
                 </div>
             </a>
 
-            <a href="{{ route('admin.wo.index') }}" class="group relative overflow-hidden bg-white rounded-2xl border border-kms-navy-100/90 p-5 shadow-2xs kms-card kms-animate-up kms-delay-4">
+            <a href="{{ route('admin.sales-orders.index') }}" class="group relative overflow-hidden bg-white rounded-2xl border border-kms-navy-100/90 p-5 shadow-2xs kms-card kms-animate-up kms-delay-4">
                 <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-500 to-blue-400"></div>
                 <div class="absolute -right-8 -top-8 w-24 h-24 rounded-full bg-sky-100/80 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                 <div class="relative flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">WO &amp; Estimasi Aktif</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Estimasi &amp; SO</span>
                     <span class="p-2 rounded-xl bg-sky-50 text-sky-600 group-hover:bg-sky-500 group-hover:text-white group-hover:scale-110 transition-all duration-200">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </span>
                 </div>
                 <div class="relative mt-3 flex items-baseline gap-2">
-                    <span class="kms-figure text-3xl font-bold text-slate-900">{{ $activeWoCount }}</span>
-                    <span class="text-xs font-medium text-slate-500">WO • {{ $pendingSoCount }} SO pending</span>
+                    <span class="kms-figure text-3xl font-bold text-slate-900">{{ $pendingSoCount }}</span>
+                    <span class="text-xs font-medium text-slate-500">menunggu persetujuan</span>
                 </div>
                 <div class="relative mt-2 flex items-center gap-1.5 text-xs text-slate-500">
                     <span class="inline-block w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                    <span>{{ $incompleteBillingCount }} WO butuh kelengkapan berkas tagih</span>
+                    <span>{{ $approvedSoCount }} SO disetujui siap jadi PKB</span>
                 </div>
             </a>
         </section>
 
-        {{-- 5-Stage Blue Spectrum Document Pipeline Bar --}}
+        {{-- 4-Stage Blue Spectrum Document Pipeline Bar --}}
         <section class="bg-white rounded-2xl border border-kms-navy-100/90 p-4 sm:p-5 shadow-2xs kms-animate-up kms-delay-2">
             <div class="flex items-center justify-between mb-3.5">
                 <div class="flex items-center gap-2">
@@ -127,13 +127,12 @@
                 </div>
                 <span class="text-[11px] text-slate-400 hidden sm:inline">Klik tahap untuk mengelola dokumen</span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 @foreach ([
-                    ['1', 'Work Order (WO)', $pipelineCounts['wo'], 'dokumen WO', route('admin.wo.index'), 'bg-gradient-to-br from-[#1248B8] to-[#1257E3]'],
-                    ['2', 'Estimasi & SO', $pipelineCounts['so'], 'pesanan SO', route('admin.sales-orders.index'), 'bg-gradient-to-br from-[#1552C8] to-[#1B63D6]'],
-                    ['3', 'PKB Bengkel', $pipelineCounts['pkb'], 'perintah kerja', route('admin.work-orders.index'), 'bg-gradient-to-br from-[#1D63ED] to-[#3B82F6]'],
-                    ['4', 'Sales Invoice', $pipelineCounts['invoice'], 'faktur terbit', route('admin.invoices.index'), 'bg-gradient-to-br from-[#2563EB] to-[#38BDF8]'],
-                    ['5', 'Cust. Receipt', $pipelineCounts['receipt'], 'kuitansi bayar', route('admin.receipts.index'), 'bg-gradient-to-br from-[#0284C7] to-[#38BDF8]'],
+                    ['1', 'Estimasi & SO', $pipelineCounts['so'], 'pesanan SO', route('admin.sales-orders.index'), 'bg-gradient-to-br from-[#1248B8] to-[#1257E3]'],
+                    ['2', 'PKB Bengkel', $pipelineCounts['pkb'], 'perintah kerja', route('admin.work-orders.index'), 'bg-gradient-to-br from-[#1552C8] to-[#1B63D6]'],
+                    ['3', 'Sales Invoice', $pipelineCounts['invoice'], 'faktur terbit', route('admin.invoices.index'), 'bg-gradient-to-br from-[#2563EB] to-[#38BDF8]'],
+                    ['4', 'Cust. Receipt', $pipelineCounts['receipt'], 'kuitansi bayar', route('admin.receipts.index'), 'bg-gradient-to-br from-[#0284C7] to-[#38BDF8]'],
                 ] as $stageIdx => [$num, $label, $count, $unit, $href, $badgeBg])
                     <a href="{{ $href }}" class="group relative flex items-center gap-3 p-3 rounded-xl border border-kms-navy-100 bg-kms-navy-50/55 hover:bg-kms-navy-100/70 hover:border-kms-navy-600/50 hover:shadow-sm transition-all duration-200 hover:-translate-y-0.5">
                         <span class="w-8.5 h-8.5 rounded-xl {{ $badgeBg }} text-white font-display text-xs font-bold flex items-center justify-center shrink-0 shadow-xs group-hover:scale-110 transition-transform duration-200">
@@ -143,7 +142,7 @@
                             <div class="font-display text-xs font-bold text-slate-800 truncate group-hover:text-kms-navy-800">{{ $label }}</div>
                             <div class="text-[11px] text-slate-500 tabular-nums"><strong class="text-kms-navy-900">{{ $count }}</strong> {{ $unit }}</div>
                         </div>
-                        @if ($stageIdx < 4)
+                        @if ($stageIdx < 3)
                             <span class="hidden lg:flex absolute -right-2.5 top-1/2 -translate-y-1/2 z-10 w-4 h-4 rounded-full bg-white border border-kms-navy-100 text-kms-navy-700 items-center justify-center text-[9px] shadow-2xs pointer-events-none">&rsaquo;</span>
                         @endif
                     </a>
@@ -213,41 +212,35 @@
                 </div>
             </div>
 
-            {{-- Checklist Kelengkapan Berkas WO --}}
+            {{-- Kwitansi Dalam Proses Pembayaran --}}
             <div class="xl:col-span-5 bg-white rounded-2xl border border-kms-navy-100/90 shadow-2xs overflow-hidden flex flex-col kms-animate-up kms-delay-4">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                        <h2 class="font-display text-sm font-bold text-slate-900">Kelengkapan Berkas Penagihan WO</h2>
-                        <p class="text-xs text-slate-500">WO yang belum lengkap stempel, tanda terima, atau surat rekening</p>
+                        <h2 class="font-display text-sm font-bold text-slate-900">Kwitansi Dalam Proses Pembayaran</h2>
+                        <p class="text-xs text-slate-500">Kwitansi lampiran tagihan yang menunggu konfirmasi pelunasan ({{ $pendingReceiptsCount }})</p>
                     </div>
-                    <a href="{{ route('admin.wo.index', ['billingFilter' => 'incomplete']) }}" class="text-xs font-semibold text-kms-navy-800 hover:text-kms-navy-600 transition">Semua &rarr;</a>
+                    <a href="{{ route('admin.receipts.index', ['statusFilter' => 'pending']) }}" class="text-xs font-semibold text-kms-navy-800 hover:text-kms-navy-600 transition">Semua &rarr;</a>
                 </div>
                 <div class="divide-y divide-slate-100 flex-1">
-                    @forelse ($incompleteBillingWos as $woItem)
-                        @php
-                            $doneCount = $woItem->checklistCompletedCount();
-                            $pct = (int) round(($doneCount / 5) * 100);
-                        @endphp
-                        <a href="{{ route('admin.wo.show', $woItem) }}" class="group px-5 py-3.5 flex items-center justify-between gap-4 border-l-2 border-l-transparent hover:border-l-kms-navy-800 hover:bg-kms-navy-50/55 transition-all duration-150">
+                    @forelse ($pendingReceipts as $pr)
+                        <a href="{{ route('admin.receipts.show', $pr) }}" class="group px-5 py-3.5 flex items-center justify-between gap-4 border-l-2 border-l-transparent hover:border-l-amber-500 hover:bg-amber-50/40 transition-all duration-150">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <span class="kms-doc-badge text-[11px]">{{ $woItem->wo_number }}</span>
-                                    <span class="font-mono text-[11px] text-slate-500">{{ $woItem->vehicle_plate_snapshot }}</span>
+                                    <span class="kms-doc-badge text-[11px]">{{ $pr->form_number }}</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full border {{ $pr->payment_status->badgeClass() }}">{{ $pr->payment_status->label() }}</span>
                                 </div>
-                                <div class="text-xs font-medium text-slate-800 truncate mt-1">{{ $woItem->customer?->name }}</div>
-                                <div class="mt-2 flex items-center gap-2">
-                                    <div class="flex-1 h-1.5 rounded-full bg-kms-navy-50 overflow-hidden">
-                                        <div class="h-full rounded-full bg-gradient-to-r from-kms-navy-800 to-sky-400 kms-progress-fill" style="width: {{ $pct }}%;"></div>
-                                    </div>
-                                    <span class="text-[11px] font-semibold text-kms-navy-800 tabular-nums shrink-0">{{ $doneCount }}/5 Berkas</span>
-                                </div>
+                                <div class="text-xs font-medium text-slate-800 truncate mt-1">{{ $pr->received_from }}</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">{{ $pr->bankAccount?->bank_name }} • {{ $pr->payment_date->format('d/m/Y') }}</div>
                             </div>
-                            <span class="px-2.5 py-1 rounded-lg border border-kms-navy-100 bg-kms-navy-50/50 group-hover:bg-kms-navy-800 group-hover:text-white group-hover:border-kms-navy-800 text-[11px] font-semibold text-kms-navy-800 transition shrink-0">Lengkapi</span>
+                            <div class="text-right shrink-0">
+                                <div class="kms-figure text-xs font-bold text-amber-700">{{ Terbilang::formatCurrency($pr->total_payment) }}</div>
+                                <span class="text-[11px] font-semibold text-kms-navy-800 group-hover:underline">Cek &rarr;</span>
+                            </div>
                         </a>
                     @empty
                         <div class="px-5 py-10 text-center space-y-1">
-                            <div class="text-sm font-semibold text-emerald-700">Seluruh berkas WO lengkap!</div>
-                            <div class="text-xs text-slate-400">Semua WO aktif telah memenuhi syarat penagihan.</div>
+                            <div class="text-sm font-semibold text-emerald-700">Semua kwitansi sudah terbayar lunas.</div>
+                            <div class="text-xs text-slate-400">Tidak ada kwitansi yang menunggu konfirmasi pelunasan.</div>
                         </div>
                     @endforelse
                 </div>
@@ -274,7 +267,7 @@
                                     <span class="px-2 py-0.5 text-[11px] font-medium rounded-full border {{ $pkb->status->badgeClass() }}">{{ $pkb->status->label() }}</span>
                                 </div>
                                 <div class="text-sm font-medium text-slate-900 truncate mt-1">
-                                    {{ $pkb->vehicle_plate_snapshot }} — {{ $pkb->customer->name }}
+                                    {{ $pkb->vehicle_plate_snapshot }} - {{ $pkb->customer->name }}
                                 </div>
                                 <div class="text-xs text-slate-500">
                                     ODO: {{ number_format($pkb->odometer, 0, ',', '.') }} km {{ $pkb->po_wo_number ? '• WO: ' . $pkb->po_wo_number : '' }}
@@ -340,7 +333,7 @@
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h2 class="font-display text-sm font-bold text-slate-900">Estimasi &amp; Sales Order Terbaru</h2>
-                    <p class="text-xs text-slate-500">Klik dokumen untuk meninjau, menyetujui, atau mengonversi ke WO / PKB</p>
+                    <p class="text-xs text-slate-500">Klik dokumen untuk meninjau, menyetujui, atau mengonversi ke PKB</p>
                 </div>
                 <a href="{{ route('admin.sales-orders.index') }}" class="text-xs font-semibold text-kms-navy-800 hover:text-kms-navy-600 transition">Lihat Semua &rarr;</a>
             </div>

@@ -155,30 +155,43 @@
                     @endif
                 </div>
 
-                <table class="sig-grid">
-                    <tr>
-                        <td style="width: 25%;">
-                            <div>Prepared By</div>
-                            <div class="sig-line"></div>
-                            <div class="sig-name">{{ $invoice->prepared_by ?: '' }}</div>
-                        </td>
-                        <td style="width: 25%;">
-                            <div>Approved By</div>
-                            <div class="sig-line"></div>
-                            <div class="sig-name">{{ $invoice->approved_by ?: '' }}</div>
-                        </td>
-                        <td style="width: 25%;">
-                            <div>Shipped By</div>
-                            <div class="sig-line"></div>
-                            <div class="sig-name">{{ $invoice->shipped_by ?: '' }}</div>
-                        </td>
-                        <td style="width: 25%; padding-right: 0;">
-                            <div>Received By</div>
-                            <div class="sig-line"></div>
-                            <div class="sig-name">{{ $invoice->received_by ?: '' }}</div>
-                        </td>
-                    </tr>
-                </table>
+                <div class="sig-wrap">
+                    @if (! empty($withSignature) && ! empty($signatureAssets['stamp']))
+                        <img src="{{ $signatureAssets['stamp'] }}" alt="Cap KM Service" class="sig-stamp-overlay">
+                    @endif
+                    <table class="sig-grid">
+                        <tr>
+                            <td style="width: 25%;">
+                                <div>Prepared By</div>
+                                <div class="sig-line">
+                                    @if (! empty($withSignature) && ! empty($signatureAssets['prepared']))
+                                        <img src="{{ $signatureAssets['prepared'] }}" alt="TTD Prepared By" class="sig-img-prepared">
+                                    @endif
+                                </div>
+                                <div class="sig-name">{{ $invoice->prepared_by ?: '' }}</div>
+                            </td>
+                            <td style="width: 25%;">
+                                <div>Approved By</div>
+                                <div class="sig-line">
+                                    @if (! empty($withSignature) && ! empty($signatureAssets['approved']))
+                                        <img src="{{ $signatureAssets['approved'] }}" alt="TTD Approved By" class="sig-img-approved">
+                                    @endif
+                                </div>
+                                <div class="sig-name">{{ $invoice->approved_by ?: '' }}</div>
+                            </td>
+                            <td style="width: 25%;">
+                                <div>Shipped By</div>
+                                <div class="sig-line"></div>
+                                <div class="sig-name">{{ $invoice->shipped_by ?: '' }}</div>
+                            </td>
+                            <td style="width: 25%; padding-right: 0;">
+                                <div>Received By</div>
+                                <div class="sig-line"></div>
+                                <div class="sig-name">{{ $invoice->received_by ?: '' }}</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
             </td>
             <td style="width: 38%; vertical-align: top;">
                 <table class="summary-box">

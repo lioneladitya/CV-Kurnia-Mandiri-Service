@@ -19,13 +19,13 @@ class LandingPageSeeder extends Seeder
                 'workshop_name' => 'CV. KURNIA MANDIRI SERVICE',
                 'tagline' => 'Bengkel Umum, Perawatan Armada Niaga & Suku Cadang Resmi',
                 'about_title' => 'Mitra Perawatan Armada Niaga & Kendaraan Operasional',
-                'about_description' => "CV. KURNIA MANDIRI SERVICE hadir mendukung kelancaran operasional armada niaga dan kendaraan perusahaan Anda di Bandar Lampung. Setiap unit ditangani melalui alur Work Order (WO), Perintah Kerja Bengkel (PKB) dengan pencatatan nomor seri komponen, hingga penagihan faktur yang rapi dan terverifikasi.",
+                'about_description' => "CV. KURNIA MANDIRI SERVICE hadir mendukung kelancaran operasional armada niaga dan kendaraan perusahaan Anda di Bandar Lampung. Setiap unit ditangani melalui alur Estimasi & Sales Order, Perintah Kerja Bengkel (PKB) dengan pencatatan nomor seri komponen, hingga penagihan faktur yang rapi dan terverifikasi.",
                 'about_image_path' => 'images/landing/about-workshop.jpg',
                 'address' => 'Jl. Hj. Komarudin, depan Perum Glora Persada, Rajabasa, Bandar Lampung',
-                'whatsapp_number' => '082277662112',
+                'whatsapp_number' => '+62 822-7766-2112',
                 'operating_hours' => 'Senin - Sabtu, 08:00 - 17:00 WIB',
                 'google_maps_url' => 'https://maps.google.com/?q=Jl.+Hj.+Komarudin+Rajabasa+Bandar+Lampung',
-                'footer_text' => 'Bengkel perawatan kendaraan niaga, armada logistik, serta pengadaan suku cadang resmi dengan administrasi Work Order dan penagihan terintegrasi.',
+                'footer_text' => 'Bengkel perawatan kendaraan niaga, armada logistik, serta pengadaan suku cadang resmi dengan administrasi PKB dan penagihan terintegrasi.',
             ]
         );
 
@@ -34,7 +34,7 @@ class LandingPageSeeder extends Seeder
                 [
                     'badge_text' => 'Armada & Kendaraan Niaga',
                     'title' => 'Perawatan Armada Terjadwal, Operasional Bisnis Tetap Lancar',
-                    'subtitle' => 'Penanganan unit truk diesel, box logistik, dan kendaraan operasional dengan prosedur bengkel terstandar serta pelaporan Work Order yang jelas.',
+                    'subtitle' => 'Penanganan unit truk diesel, box logistik, dan kendaraan operasional dengan prosedur bengkel terstandar serta pelaporan pengerjaan bengkel yang jelas.',
                     'image_path' => 'images/landing/hero-fleet.jpg',
                     'cta_text' => 'Booking via WhatsApp',
                     'cta_url' => '#kontak',
@@ -58,7 +58,7 @@ class LandingPageSeeder extends Seeder
                 [
                     'badge_text' => 'Kelistrikan & Cek Progres',
                     'title' => 'Diagnosa Kelistrikan & Pantau Status Pengerjaan Unit',
-                    'subtitle' => 'Pengecekan sistem kelistrikan armada, pengisian aki, dan transparansi tahap pengerjaan unit langsung melalui nomor polisi atau nomor WO/PKB.',
+                    'subtitle' => 'Pengecekan sistem kelistrikan armada, pengisian aki, dan transparansi tahap pengerjaan unit langsung melalui nomor polisi atau nomor PKB/SO.',
                     'image_path' => 'images/landing/hero-electrical.jpg',
                     'cta_text' => 'Cek Status Unit',
                     'cta_url' => '#cek-status',
@@ -116,7 +116,7 @@ class LandingPageSeeder extends Seeder
                 [
                     'client_name' => 'Divisi Operasional Armada (Contoh)',
                     'company_name' => 'PT Batavia Prosperindo Trans Tbk',
-                    'content' => 'Pencatatan Work Order, stempel berkas tagihan, dan kesesuaian rincian part sangat membantu proses verifikasi administrasi armada di lapangan.',
+                    'content' => 'Pencatatan PKB, kelengkapan berkas tagihan, dan kesesuaian rincian part sangat membantu proses verifikasi administrasi armada di lapangan.',
                     'rating' => 5,
                     'is_active' => true,
                     'created_at' => now(),

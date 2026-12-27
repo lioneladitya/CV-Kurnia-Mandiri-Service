@@ -16,6 +16,7 @@ use Livewire\Component;
 class WorkOrderShow extends Component
 {
     public WorkOrder $workOrder;
+    public bool $withSignature = false;
 
     public function mount(WorkOrder $workOrder): void
     {
@@ -60,7 +61,6 @@ class WorkOrderShow extends Component
     {
         $this->workOrder->load([
             'salesOrder',
-            'jobWorkOrder',
             'customer',
             'vehicle',
             'serviceAdvisor',

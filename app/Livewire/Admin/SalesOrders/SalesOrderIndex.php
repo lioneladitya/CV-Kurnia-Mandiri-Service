@@ -71,7 +71,7 @@ class SalesOrderIndex extends Component
     {
         $orders = SalesOrder::query()
             ->with(['customer', 'vehicle', 'serviceAdvisor', 'activeWorkOrder', 'salesInvoices'])
-            ->withCount(['jobWorkOrders', 'workOrders', 'salesInvoices'])
+            ->withCount(['workOrders', 'salesInvoices'])
             ->search($this->search)
             ->when($this->statusFilter !== '', fn ($q) => $q->where('status', $this->statusFilter))
             ->orderByDesc('so_date')

@@ -2,19 +2,39 @@
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900 font-mono">{{ $customerReceipt->form_number }}</h1>
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="text-2xl font-bold text-slate-900 font-mono">{{ $customerReceipt->form_number }}</h1>
+                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full border {{ $customerReceipt->payment_status->badgeClass() }}">
+                    {{ $customerReceipt->payment_status->label() }}
+                </span>
+            </div>
             <p class="text-sm text-slate-500 mt-0.5">Customer Receipt (Kuitansi Pembayaran) • Tanggal {{ $customerReceipt->payment_date->format('d/m/Y') }}</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            @if ($customerReceipt->isPending())
+                <button type="button" wire:click="markAsPaid"
+                    class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer">
+                    Tandai Terbayar Lunas
+                </button>
+            @else
+                <button type="button" wire:click="markAsPending" wire:confirm="Kembalikan kwitansi ini ke status Proses Pembayaran? Saldo faktur terkait akan kembali menjadi belum lunas."
+                    class="px-3.5 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold cursor-pointer">
+                    Kembalikan ke Proses
+                </button>
+            @endif
             <button type="button" wire:click="cancelReceipt" wire:confirm="Batalkan kuitansi ini? Saldo tagihan pada faktur terkait akan dikembalikan."
                 class="px-3.5 py-2 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">
                 Batalkan / Hapus Kuitansi
             </button>
-            <a href="{{ route('admin.receipts.pdf', $customerReceipt) }}" target="_blank" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" wire:model.live="withSignature" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span>Sertakan TTD &amp; Cap</span>
+            </label>
+            <a href="{{ route('admin.receipts.pdf', ['customerReceipt' => $customerReceipt, 'with_signature' => $withSignature ? 1 : null]) }}" target="_blank" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
                 Cetak PDF
             </a>
-            <a href="{{ route('admin.receipts.pdf', ['customerReceipt' => $customerReceipt, 'download' => 1]) }}" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
+            <a href="{{ route('admin.receipts.pdf', ['customerReceipt' => $customerReceipt, 'download' => 1, 'with_signature' => $withSignature ? 1 : null]) }}" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">
                 Download PDF
             </a>
         </div>
@@ -23,7 +43,6 @@
     <x-workflow-stepper
         current="receipt"
         :sales-order="$firstInvoice?->salesOrder"
-        :job-work-order="$firstInvoice?->jobWorkOrder"
         :work-order="$firstInvoice?->workOrder"
         :sales-invoice="$firstInvoice"
         :receipt="$customerReceipt"
@@ -86,7 +105,7 @@
             <div class="lg:col-span-7 space-y-4">
                 <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs">
                     <span class="font-bold text-emerald-700">Say:</span>
-                    <span class="italic font-semibold text-emerald-950 ml-1">{{ $customerReceipt->terbilang }}</span>
+                    <span class="italic font-semibold text-emerald-950 ml-1">{{ $customerReceipt->terbilang_rupiah }}</span>
                 </div>
                 <div class="border border-slate-200 rounded-lg p-4 w-56 text-center text-xs">
                     <div class="text-slate-400">Regards,</div>

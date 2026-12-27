@@ -71,6 +71,7 @@ class AuthAndRoutingTest extends TestCase
 
         $this->get('/admin')->assertRedirect(route('admin.dashboard'));
         $this->get('/admin/dashboard')->assertOk();
+        $this->get('/admin/wo')->assertNotFound();
 
         // Logout
         $this->post('/logout')->assertRedirect(route('login'));

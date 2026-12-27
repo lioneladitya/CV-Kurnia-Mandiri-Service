@@ -108,41 +108,28 @@
                 <div>
                     <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-blue-100/85" :class="{ 'lg:hidden': sidebarCollapsed }">Alur Dokumen Berantai</div>
                     <div class="space-y-1">
-                        <a href="{{ route('admin.wo.index') }}"
-                           title="1. Work Order (WO)"
-                           class="relative flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.wo.*') ? 'kms-nav-active text-kms-navy-800 font-semibold' : 'text-white/92 hover:bg-white/15 hover:text-white hover:translate-x-0.5' }}"
-                           :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
-                            @if (request()->routeIs('admin.wo.*'))
-                                <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
-                            @endif
-                            <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ request()->routeIs('admin.wo.*') ? 'bg-kms-navy-800 text-white shadow-xs' : 'bg-white/20 text-white' }}">1</span>
-                                <span class="truncate" :class="{ 'lg:hidden': sidebarCollapsed }">Work Order (WO)</span>
-                            </span>
-                        </a>
-
                         <a href="{{ route('admin.sales-orders.index') }}"
-                           title="2. Estimasi & SO"
+                           title="1. Estimasi & SO"
                            class="relative flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.sales-orders.*') ? 'kms-nav-active text-kms-navy-800 font-semibold' : 'text-white/92 hover:bg-white/15 hover:text-white hover:translate-x-0.5' }}"
                            :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                             @if (request()->routeIs('admin.sales-orders.*'))
                                 <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
                             @endif
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ request()->routeIs('admin.sales-orders.*') ? 'bg-kms-navy-800 text-white shadow-xs' : 'bg-white/20 text-white' }}">2</span>
+                                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ request()->routeIs('admin.sales-orders.*') ? 'bg-kms-navy-800 text-white shadow-xs' : 'bg-white/20 text-white' }}">1</span>
                                 <span class="truncate" :class="{ 'lg:hidden': sidebarCollapsed }">Estimasi &amp; SO</span>
                             </span>
                         </a>
 
                         <a href="{{ route('admin.work-orders.index') }}"
-                           title="3. PKB Bengkel"
+                           title="2. PKB Bengkel"
                            class="relative flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.work-orders.*') ? 'kms-nav-active text-kms-navy-800 font-semibold' : 'text-white/92 hover:bg-white/15 hover:text-white hover:translate-x-0.5' }}"
                            :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                             @if (request()->routeIs('admin.work-orders.*'))
                                 <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
                             @endif
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ request()->routeIs('admin.work-orders.*') ? 'bg-kms-navy-800 text-white shadow-xs' : 'bg-white/20 text-white' }}">3</span>
+                                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ request()->routeIs('admin.work-orders.*') ? 'bg-kms-navy-800 text-white shadow-xs' : 'bg-white/20 text-white' }}">2</span>
                                 <span class="truncate" :class="{ 'lg:hidden': sidebarCollapsed }">PKB Bengkel</span>
                             </span>
                             @if ($navActivePkbCount > 0)
@@ -151,14 +138,14 @@
                         </a>
 
                         <a href="{{ route('admin.invoices.index') }}"
-                           title="4. Sales Invoice"
+                           title="3. Sales Invoice"
                            class="relative flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.invoices.*') ? 'kms-nav-active text-kms-navy-800 font-semibold' : 'text-white/92 hover:bg-white/15 hover:text-white hover:translate-x-0.5' }}"
                            :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                             @if (request()->routeIs('admin.invoices.*'))
                                 <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
                             @endif
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ request()->routeIs('admin.invoices.*') ? 'bg-kms-navy-800 text-white shadow-xs' : 'bg-white/20 text-white' }}">4</span>
+                                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ request()->routeIs('admin.invoices.*') ? 'bg-kms-navy-800 text-white shadow-xs' : 'bg-white/20 text-white' }}">3</span>
                                 <span class="truncate" :class="{ 'lg:hidden': sidebarCollapsed }">Sales Invoice</span>
                             </span>
                             @if ($navUnpaidInvCount > 0)
@@ -168,14 +155,14 @@
                         </a>
 
                         <a href="{{ route('admin.receipts.index') }}"
-                           title="5. Customer Receipt"
+                           title="4. Customer Receipt"
                            class="relative flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all duration-150 {{ request()->routeIs('admin.receipts.*') ? 'kms-nav-active text-kms-navy-800 font-semibold' : 'text-white/92 hover:bg-white/15 hover:text-white hover:translate-x-0.5' }}"
                            :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                             @if (request()->routeIs('admin.receipts.*'))
                                 <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
                             @endif
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ request()->routeIs('admin.receipts.*') ? 'bg-kms-navy-800 text-white shadow-xs' : 'bg-white/20 text-white' }}">5</span>
+                                <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ request()->routeIs('admin.receipts.*') ? 'bg-kms-navy-800 text-white shadow-xs' : 'bg-white/20 text-white' }}">4</span>
                                 <span class="truncate" :class="{ 'lg:hidden': sidebarCollapsed }">Customer Receipt</span>
                             </span>
                         </a>
@@ -327,20 +314,20 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                    <a href="{{ route('admin.wo.create') }}"
+                    <a href="{{ route('admin.sales-orders.create') }}"
                         class="kms-shine inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl kms-btn-primary text-xs sm:text-sm font-semibold shadow-xs">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 4v16m8-8H4" />
                         </svg>
-                        <span class="hidden sm:inline">WO Baru</span>
-                        <span class="sm:hidden">WO</span>
-                    </a>
-                    <a href="{{ route('admin.sales-orders.create') }}"
-                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-kms-navy-100 bg-kms-navy-50/70 hover:bg-kms-navy-100 text-kms-navy-800 text-xs sm:text-sm font-semibold shadow-2xs transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         <span class="hidden sm:inline">SO Baru</span>
                         <span class="sm:hidden">SO</span>
+                    </a>
+                    <a href="{{ route('admin.work-orders.create') }}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-kms-navy-100 bg-kms-navy-50/70 hover:bg-kms-navy-100 text-kms-navy-800 text-xs sm:text-sm font-semibold shadow-2xs transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        <span class="hidden sm:inline">PKB Baru</span>
+                        <span class="sm:hidden">PKB</span>
                     </a>
                 </div>
             </header>

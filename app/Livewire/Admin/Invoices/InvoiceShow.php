@@ -15,6 +15,7 @@ use Livewire\Component;
 class InvoiceShow extends Component
 {
     public SalesInvoice $salesInvoice;
+    public bool $withSignature = false;
 
     public function mount(SalesInvoice $salesInvoice): void
     {
@@ -37,7 +38,6 @@ class InvoiceShow extends Component
     {
         $this->salesInvoice->load([
             'salesOrder',
-            'jobWorkOrder',
             'workOrder',
             'customer',
             'vehicle',

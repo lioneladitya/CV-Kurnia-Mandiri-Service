@@ -9,8 +9,6 @@ use App\Enums\UserRole;
 use App\Enums\WorkOrderStatus;
 use App\Livewire\Admin\Invoices\InvoiceIndex;
 use App\Livewire\Admin\Invoices\InvoiceShow;
-use App\Livewire\Admin\JobWorkOrders\JobWorkOrderIndex;
-use App\Livewire\Admin\JobWorkOrders\JobWorkOrderShow;
 use App\Livewire\Admin\Receipts\ReceiptForm;
 use App\Livewire\Admin\Receipts\ReceiptIndex;
 use App\Livewire\Admin\SalesOrders\SalesOrderIndex;
@@ -21,7 +19,6 @@ use App\Models\BankAccount;
 use App\Models\CatalogItem;
 use App\Models\Customer;
 use App\Models\CustomerReceipt;
-use App\Models\JobWorkOrder;
 use App\Models\SalesInvoice;
 use App\Models\SalesOrder;
 use App\Models\ServiceAdvisor;
@@ -109,7 +106,7 @@ class DocumentDeleteTest extends TestCase
         $this->actingAs($this->admin);
         $workflow = app(DocumentWorkflowService::class);
 
-        // Build full chain: SO -> WO -> PKB -> Invoice -> Customer Receipt
+        // Build full chain: SO -> PKB -> Invoice -> Customer Receipt
         $so = $workflow->saveSalesOrder([
             'so_date' => '2026-12-10',
             'customer_id' => $this->customer->id,
@@ -131,8 +128,7 @@ class DocumentDeleteTest extends TestCase
             ],
         ], null, $this->admin);
 
-        $wo = $workflow->convertSalesOrderToJobWorkOrder($so, $this->admin);
-        $pkb = $workflow->convertJobWorkOrderToWorkOrder($wo, $this->admin);
+        $pkb = $workflow->convertSalesOrderToWorkOrder($so, $this->admin);
         $pkb = $workflow->updateWorkOrderStatus($pkb, WorkOrderStatus::Completed);
         $invoice = $workflow->convertWorkOrderToInvoice($pkb, $this->admin);
 
@@ -150,11 +146,7 @@ class DocumentDeleteTest extends TestCase
         // Upstream deletions must be blocked while children exist
         Livewire::test(SalesOrderIndex::class)
             ->call('delete', $so->id)
-            ->assertSet('feedbackError', 'Estimasi / SO ini sudah memiliki turunan Work Order (WO). Hapus Work Order terkait terlebih dahulu.');
-
-        Livewire::test(JobWorkOrderIndex::class)
-            ->call('delete', $wo->id)
-            ->assertSet('feedbackError', 'Work Order ini sudah memiliki turunan PKB Bengkel. Hapus PKB terkait terlebih dahulu.');
+            ->assertSet('feedbackError', 'Estimasi / SO ini sudah memiliki turunan PKB Bengkel. Hapus PKB terkait terlebih dahulu.');
 
         Livewire::test(WorkOrderIndex::class)
             ->call('delete', $pkb->id)
@@ -165,7 +157,6 @@ class DocumentDeleteTest extends TestCase
             ->assertSet('feedbackError', 'Sales Invoice ini sudah memiliki Kuitansi Pembayaran (Customer Receipt). Batalkan atau hapus kuitansi terkait terlebih dahulu.');
 
         $this->assertDatabaseHas('sales_orders', ['id' => $so->id, 'deleted_at' => null]);
-        $this->assertDatabaseHas('job_work_orders', ['id' => $wo->id, 'deleted_at' => null]);
         $this->assertDatabaseHas('work_orders', ['id' => $pkb->id, 'deleted_at' => null]);
         $this->assertDatabaseHas('sales_invoices', ['id' => $invoice->id, 'deleted_at' => null]);
 
@@ -196,17 +187,9 @@ class DocumentDeleteTest extends TestCase
             ->assertRedirect(route('admin.work-orders.index'));
 
         $this->assertSoftDeleted('work_orders', ['id' => $pkb->id]);
-        $this->assertTrue($wo->fresh()->canDelete());
-
-        // Step 4: Delete WO from JobWorkOrderShow
-        Livewire::test(JobWorkOrderShow::class, ['jobWorkOrder' => $wo->fresh()])
-            ->call('deleteWorkOrder')
-            ->assertRedirect(route('admin.wo.index'));
-
-        $this->assertSoftDeleted('job_work_orders', ['id' => $wo->id]);
         $this->assertTrue($so->fresh()->canDelete());
 
-        // Step 5 (upstream): Delete SO from SalesOrderShow
+        // Step 4 (upstream): Delete SO from SalesOrderShow
         Livewire::test(SalesOrderShow::class, ['salesOrder' => $so->fresh()])
             ->call('deleteSalesOrder')
             ->assertRedirect(route('admin.sales-orders.index'));
@@ -236,26 +219,6 @@ class DocumentDeleteTest extends TestCase
                 'discount_type' => 'nominal',
                 'discount_value' => 0,
                 'tax_percent' => 0,
-            ],
-        ], null, $this->admin);
-
-        $wo = $workflow->saveJobWorkOrder([
-            'wo_number' => 'WO 2026/99100',
-            'wo_category' => 'NORMAL',
-            'request_date' => '2026-12-11',
-            'customer_id' => $this->customer->id,
-            'vehicle_id' => $this->vehicle->id,
-            'settled_km' => 121100,
-        ], [
-            [
-                'catalog_item_id' => $this->serviceItem->id,
-                'item_type' => 'jasa',
-                'supplied_by' => 'WORKSHOP',
-                'item_code' => $this->serviceItem->code,
-                'item_description' => $this->serviceItem->name,
-                'qty' => 1,
-                'unit' => 'JASA',
-                'unit_price' => 450000,
             ],
         ], null, $this->admin);
 
@@ -299,10 +262,6 @@ class DocumentDeleteTest extends TestCase
             ->call('delete', $so->id)
             ->assertSet('feedbackError', null);
 
-        Livewire::test(JobWorkOrderIndex::class)
-            ->call('delete', $wo->id)
-            ->assertSet('feedbackError', null);
-
         Livewire::test(WorkOrderIndex::class)
             ->call('delete', $pkb->id)
             ->assertSet('feedbackError', null);
@@ -312,7 +271,6 @@ class DocumentDeleteTest extends TestCase
             ->assertSet('feedbackError', null);
 
         $this->assertSoftDeleted('sales_orders', ['id' => $so->id]);
-        $this->assertSoftDeleted('job_work_orders', ['id' => $wo->id]);
         $this->assertSoftDeleted('work_orders', ['id' => $pkb->id]);
         $this->assertSoftDeleted('sales_invoices', ['id' => $invoice->id]);
     }

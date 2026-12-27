@@ -9,10 +9,8 @@
 <body>
     <table class="header-wrap">
         <tr>
-            <td style="width: 57%; vertical-align: top; padding-right: 14px;">
-                <div style="padding-left: 72px;">
-                    @include('pdf.partials.letterhead', ['hideLogo' => true])
-                </div>
+            <td style="width: 57%; vertical-align: top; padding-right: 12px;">
+                @include('pdf.partials.letterhead')
 
                 <table class="party-table">
                     <tr>
@@ -99,30 +97,43 @@
     <table class="footer-block">
         <tr>
             <td style="width: 53%; vertical-align: top; padding-right: 12px;">
-                <table class="sig-grid" style="margin-top: 2px;">
-                    <tr>
-                        <td style="width: 25%;">
-                            <div>Prepared By</div>
-                            <div class="sig-line"></div>
-                            <div class="sig-name">{{ $workOrder->prepared_by ?: '' }}</div>
-                        </td>
-                        <td style="width: 25%;">
-                            <div>Approved By</div>
-                            <div class="sig-line"></div>
-                            <div class="sig-name">{{ $workOrder->approved_by ?: '' }}</div>
-                        </td>
-                        <td style="width: 25%;">
-                            <div>Shipped By</div>
-                            <div class="sig-line"></div>
-                            <div class="sig-name">{{ $workOrder->shipped_by ?: '' }}</div>
-                        </td>
-                        <td style="width: 25%; padding-right: 0;">
-                            <div>Received By</div>
-                            <div class="sig-line"></div>
-                            <div class="sig-name">{{ $workOrder->received_by ?: '' }}</div>
-                        </td>
-                    </tr>
-                </table>
+                <div class="sig-wrap">
+                    @if (! empty($withSignature) && ! empty($signatureAssets['stamp']))
+                        <img src="{{ $signatureAssets['stamp'] }}" alt="Cap KM Service" class="sig-stamp-overlay">
+                    @endif
+                    <table class="sig-grid" style="margin-top: 2px;">
+                        <tr>
+                            <td style="width: 25%;">
+                                <div>Prepared By</div>
+                                <div class="sig-line">
+                                    @if (! empty($withSignature) && ! empty($signatureAssets['prepared']))
+                                        <img src="{{ $signatureAssets['prepared'] }}" alt="TTD Prepared By" class="sig-img-prepared">
+                                    @endif
+                                </div>
+                                <div class="sig-name">{{ $workOrder->prepared_by ?: '' }}</div>
+                            </td>
+                            <td style="width: 25%;">
+                                <div>Approved By</div>
+                                <div class="sig-line">
+                                    @if (! empty($withSignature) && ! empty($signatureAssets['approved']))
+                                        <img src="{{ $signatureAssets['approved'] }}" alt="TTD Approved By" class="sig-img-approved">
+                                    @endif
+                                </div>
+                                <div class="sig-name">{{ $workOrder->approved_by ?: '' }}</div>
+                            </td>
+                            <td style="width: 25%;">
+                                <div>Shipped By</div>
+                                <div class="sig-line"></div>
+                                <div class="sig-name">{{ $workOrder->shipped_by ?: '' }}</div>
+                            </td>
+                            <td style="width: 25%; padding-right: 0;">
+                                <div>Received By</div>
+                                <div class="sig-line"></div>
+                                <div class="sig-name">{{ $workOrder->received_by ?: '' }}</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
             </td>
             <td style="width: 47%; vertical-align: top;">
                 <div class="desc-box" style="margin-top: 0; min-height: 58px;">

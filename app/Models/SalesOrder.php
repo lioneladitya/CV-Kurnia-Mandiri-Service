@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\JobWorkOrderStatus;
 use App\Enums\SalesOrderStatus;
 use App\Enums\WorkOrderStatus;
 use Illuminate\Database\Eloquent\Builder;
@@ -108,30 +107,11 @@ class SalesOrder extends Model
         return $this->hasMany(SalesInvoice::class);
     }
 
-    public function jobWorkOrders(): HasMany
-    {
-        return $this->hasMany(JobWorkOrder::class);
-    }
-
-    public function activeJobWorkOrder(): HasOne
-    {
-        return $this->hasOne(JobWorkOrder::class)
-            ->where('status', '!=', JobWorkOrderStatus::Cancelled->value)
-            ->latestOfMany();
-    }
-
     public function canEdit(): bool
     {
         return $this->status !== SalesOrderStatus::Cancelled
-            && ! $this->jobWorkOrders()->where('status', '!=', JobWorkOrderStatus::Cancelled->value)->exists()
             && ! $this->workOrders()->where('status', '!=', WorkOrderStatus::Cancelled->value)->exists()
             && ! $this->salesInvoices()->exists();
-    }
-
-    public function canConvertToJobWorkOrder(): bool
-    {
-        return $this->status === SalesOrderStatus::Approved
-            && ! $this->jobWorkOrders()->where('status', '!=', JobWorkOrderStatus::Cancelled->value)->exists();
     }
 
     public function canConvertToWorkOrder(): bool
@@ -148,8 +128,7 @@ class SalesOrder extends Model
 
     public function canDelete(): bool
     {
-        return ! $this->jobWorkOrders()->exists()
-            && ! $this->workOrders()->exists()
+        return ! $this->workOrders()->exists()
             && ! $this->salesInvoices()->exists();
     }
 

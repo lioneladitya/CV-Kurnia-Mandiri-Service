@@ -38,20 +38,19 @@
                         Sistem Administrasi Bengkel Terintegrasi
                     </h1>
                     <p class="text-sm xl:text-base text-blue-50 leading-relaxed">
-                        {{ $setting->tagline ?: 'Kelola Work Order armada, Estimasi & Sales Order, PKB bengkel, Sales Invoice, hingga pelunasan Customer Receipt secara berantai tanpa input ulang.' }}
+                        {{ $setting->tagline ?: 'Kelola Estimasi & Sales Order, PKB bengkel, Sales Invoice, hingga pelunasan Customer Receipt secara berantai tanpa input ulang.' }}
                     </p>
                 </div>
 
-                {{-- 5-Stage Chained Workflow Visual Strip --}}
+                {{-- 4-Stage Chained Workflow Visual Strip --}}
                 <div class="space-y-2.5">
                     <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-100">Alur Dokumen Berantai (1-Klik Konversi)</div>
-                    <div class="grid grid-cols-5 gap-2.5">
+                    <div class="grid grid-cols-4 gap-2.5">
                         @foreach ([
-                            ['1', 'Work Order', 'WO & Keluhan'],
-                            ['2', 'Estimasi/SO', 'Persetujuan'],
-                            ['3', 'PKB Bengkel', 'Serial Number'],
-                            ['4', 'Sales Invoice', 'Faktur Resmi'],
-                            ['5', 'Cust. Receipt', 'Pelunasan'],
+                            ['1', 'Estimasi/SO', 'Persetujuan'],
+                            ['2', 'PKB Bengkel', 'Serial Number'],
+                            ['3', 'Sales Invoice', 'Faktur Resmi'],
+                            ['4', 'Cust. Receipt', 'Pelunasan'],
                         ] as $stepIdx => [$no, $titleStep, $subStep])
                             <div class="rounded-xl bg-white/16 border border-white/28 backdrop-blur-sm p-3 hover:bg-white/24 hover:-translate-y-0.5 transition-all duration-200 kms-animate-up" style="animation-delay: {{ ($stepIdx + 1) * 70 }}ms;">
                                 <div class="flex items-center justify-between mb-2">
@@ -70,7 +69,7 @@
             <div class="relative z-10 pt-6 border-t border-white/25 flex flex-wrap items-center justify-between gap-4 text-xs text-blue-50">
                 <div class="flex items-center gap-2">
                     <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span>{{ str_replace(["\r\n", "\n"], ', ', (string) $setting->address) }}{{ $setting->city ? ' — ' . $setting->city : '' }}</span>
+                    <span>{{ str_replace(["\r\n", "\n"], ', ', (string) $setting->address) }}{{ $setting->city ? ' - ' . $setting->city : '' }}</span>
                 </div>
                 @if ($setting->phone)
                     <div class="flex items-center gap-2 font-mono font-semibold text-white bg-white/15 px-3 py-1 rounded-full border border-white/25">

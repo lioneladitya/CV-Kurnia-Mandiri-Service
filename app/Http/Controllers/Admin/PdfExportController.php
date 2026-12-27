@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
 use App\Models\CustomerReceipt;
-use App\Models\JobWorkOrder;
 use App\Models\SalesInvoice;
 use App\Models\SalesOrder;
 use App\Models\WorkOrder;
@@ -37,11 +36,14 @@ class PdfExportController extends Controller
     {
         $workOrder->load(['salesOrder', 'customer', 'vehicle', 'serviceAdvisor', 'items']);
         $setting = WorkshopSetting::current();
+        $withSignature = $request->boolean('with_signature');
 
         $pdf = Pdf::loadView('pdf.work-order', [
             'workOrder' => $workOrder,
             'setting' => $setting,
             'logoDataUri' => $this->resolveLogoDataUri($setting),
+            'withSignature' => $withSignature,
+            'signatureAssets' => $withSignature ? $this->resolveSignatureAssets() : [],
         ])->setPaper('a4', 'portrait');
 
         $filename = $this->safeFilename($workOrder->pkb_number) . '.pdf';
@@ -53,6 +55,7 @@ class PdfExportController extends Controller
     {
         $salesInvoice->load(['salesOrder', 'workOrder', 'customer', 'vehicle', 'serviceAdvisor', 'items']);
         $setting = WorkshopSetting::current();
+        $withSignature = $request->boolean('with_signature');
         $defaultBank = BankAccount::query()
             ->where('is_active', true)
             ->orderByDesc('is_default')
@@ -63,6 +66,8 @@ class PdfExportController extends Controller
             'setting' => $setting,
             'defaultBank' => $defaultBank,
             'logoDataUri' => $this->resolveLogoDataUri($setting),
+            'withSignature' => $withSignature,
+            'signatureAssets' => $withSignature ? $this->resolveSignatureAssets() : [],
         ])->setPaper('a4', 'portrait');
 
         $filename = $this->safeFilename($salesInvoice->invoice_number) . '.pdf';
@@ -74,33 +79,17 @@ class PdfExportController extends Controller
     {
         $customerReceipt->load(['customer', 'bankAccount', 'items']);
         $setting = WorkshopSetting::current();
+        $withSignature = $request->boolean('with_signature');
 
         $pdf = Pdf::loadView('pdf.customer-receipt', [
             'receipt' => $customerReceipt,
             'setting' => $setting,
             'logoDataUri' => $this->resolveLogoDataUri($setting),
+            'withSignature' => $withSignature,
+            'signatureAssets' => $withSignature ? $this->resolveSignatureAssets() : [],
         ])->setPaper('a4', 'portrait');
 
         $filename = $this->safeFilename($customerReceipt->form_number) . '.pdf';
-
-        return $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
-    }
-
-    public function jobWorkOrder(Request $request, JobWorkOrder $jobWorkOrder): Response
-    {
-        $jobWorkOrder->load(['customer', 'vehicle', 'serviceAdvisor', 'items']);
-        $setting = WorkshopSetting::current();
-        $vendorLogoDataUri = $this->resolveLogoDataUri($setting);
-
-        $pdf = Pdf::loadView('pdf.job-work-order', [
-            'wo' => $jobWorkOrder,
-            'setting' => $setting,
-            'customerLogoDataUri' => $this->resolveFileDataUri($jobWorkOrder->customer?->logo_path),
-            'vendorLogoDataUri' => $vendorLogoDataUri,
-            'logoDataUri' => $vendorLogoDataUri,
-        ])->setPaper('a4', 'portrait');
-
-        $filename = $this->safeFilename($jobWorkOrder->wo_number) . '.pdf';
 
         return $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
     }
@@ -120,10 +109,6 @@ class PdfExportController extends Controller
                 ->firstOrFail();
         }
 
-        $jobWorkOrder = $request->filled('job_work_order_id')
-            ? JobWorkOrder::query()->with(['customer', 'vehicle'])->find($request->integer('job_work_order_id'))
-            : null;
-
         $salesOrder = $request->filled('sales_order_id')
             ? SalesOrder::query()->with(['customer', 'vehicle'])->find($request->integer('sales_order_id'))
             : null;
@@ -135,7 +120,7 @@ class PdfExportController extends Controller
         $pdf = Pdf::loadView('pdf.bank-statement', [
             'setting' => $setting,
             'bank' => $bankAccount,
-            'wo' => $jobWorkOrder,
+            'wo' => null,
             'salesOrder' => $salesOrder,
             'invoice' => $salesInvoice,
             'logoDataUri' => $this->resolveLogoDataUri($setting),
@@ -169,6 +154,29 @@ class PdfExportController extends Controller
         }
 
         return null;
+    }
+
+    private function resolveSignatureAssets(): array
+    {
+        $map = [
+            'prepared' => public_path('images/signatures/ttd-prepared.png'),
+            'approved' => public_path('images/signatures/ttd-approved.png'),
+            'stamp' => public_path('images/signatures/cap-kms.png'),
+        ];
+
+        $assets = [];
+        foreach ($map as $key => $path) {
+            if (is_file($path)) {
+                $contents = file_get_contents($path);
+                $assets[$key] = $contents !== false
+                    ? 'data:image/png;base64,' . base64_encode($contents)
+                    : null;
+            } else {
+                $assets[$key] = null;
+            }
+        }
+
+        return $assets;
     }
 
     private function resolveFileDataUri(?string $publicPath): ?string

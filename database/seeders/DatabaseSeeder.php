@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Enums\ItemCategory;
-use App\Enums\JobWorkOrderStatus;
 use App\Enums\SalesOrderStatus;
 use App\Enums\UserRole;
 use App\Enums\WorkOrderStatus;
@@ -314,25 +313,7 @@ class DatabaseSeeder extends Seeder
             ['catalog_item_id' => $carbCleaner->id, 'item_type' => 'sparepart', 'item_code' => $carbCleaner->code, 'item_description' => $carbCleaner->name, 'qty' => 2, 'unit' => 'PCS', 'unit_price' => 75000, 'discount_type' => 'nominal', 'discount_value' => 0, 'tax_percent' => 0],
         ], null, $admin);
 
-        $woBatavia = $workflow->convertSalesOrderToJobWorkOrder($soBatavia, $admin);
-        $woBatavia->update([
-            'wo_number' => 'WO 2026/89242',
-            'wo_category' => 'NORMAL',
-            'request_date' => '2026-12-01',
-            'estimated_completion_date' => '2026-12-02',
-            'remark' => "km 249.472\nkeluhan overhoul clutch + ganti kampas kopling",
-            'approved_by_client' => 'epriyanti',
-            'executed_by_client' => 'egris.pratama',
-            'executed_by_phone' => '+6281271375152',
-            'checklist_wo_stamped' => true,
-            'checklist_bank_statement' => true,
-            'checklist_service_receipt' => true,
-            'checklist_serial_numbers' => true,
-            'checklist_billing_name' => true,
-            'status' => JobWorkOrderStatus::Completed,
-        ]);
-
-        $pkbBatavia = $workflow->convertJobWorkOrderToWorkOrder($woBatavia->fresh(), $admin);
+        $pkbBatavia = $workflow->convertSalesOrderToWorkOrder($soBatavia, $admin);
         $pkbBatavia = $workflow->saveWorkOrder([
             'job_date' => '2026-12-02',
             'customer_id' => $pkbBatavia->customer_id,
@@ -435,13 +416,6 @@ class DatabaseSeeder extends Seeder
             'tax_percent' => 0,
         ])->all(), null, $admin);
 
-        $wo606 = $workflow->convertSalesOrderToJobWorkOrder($so606, $admin);
-        $wo606->update([
-            'remark' => 'Service berkala 290.000 KM + perbaikan lampu & spion',
-            'checklist_bank_statement' => true,
-            'checklist_billing_name' => true,
-        ]);
-
         // CHAIN 3: Active Unpaid / Partial Invoice (Rp 7.600.000 with Serial Numbers) for Dashboard & Receipt Testing
         $ban = $catalogMap['SP-BAN-BS10'];
         $aki = $catalogMap['SP-AKI-N100'];
@@ -523,10 +497,6 @@ class DatabaseSeeder extends Seeder
         DocumentSequence::query()->updateOrCreate(
             ['doc_type' => DocumentNumberService::TYPE_SALES_ORDER, 'period_key' => 'GLOBAL'],
             ['last_number' => 608]
-        );
-        DocumentSequence::query()->updateOrCreate(
-            ['doc_type' => DocumentNumberService::TYPE_JOB_WORK_ORDER, 'period_key' => now()->format('Y')],
-            ['last_number' => 89938]
         );
         DocumentSequence::query()->updateOrCreate(
             ['doc_type' => DocumentNumberService::TYPE_WORK_ORDER, 'period_key' => $yy],

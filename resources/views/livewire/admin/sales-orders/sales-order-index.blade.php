@@ -67,10 +67,10 @@
                                 @if ($so->canConvertToWorkOrder())
                                     <button type="button" wire:click="approveAndConvertToPkb({{ $so->id }})" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 cursor-pointer">&rarr; PKB</button>
                                 @endif
-                                @if ($so->job_work_orders_count === 0 && $so->work_orders_count === 0 && $so->sales_invoices_count === 0)
+                                @if ($so->work_orders_count === 0 && $so->sales_invoices_count === 0)
                                     <button type="button" wire:click="delete({{ $so->id }})" wire:confirm="Hapus Estimasi / Sales Order {{ $so->so_number }}? Data akan dipindahkan ke arsip terhapus." class="text-xs font-semibold text-rose-600 hover:text-rose-800 cursor-pointer">Hapus</button>
                                 @else
-                                    <button type="button" disabled title="Tidak dapat dihapus karena sudah memiliki WO, PKB, atau Invoice turunan" class="text-xs font-medium text-slate-300 cursor-not-allowed">Hapus</button>
+                                    <button type="button" disabled title="Tidak dapat dihapus karena sudah memiliki PKB atau Invoice turunan" class="text-xs font-medium text-slate-300 cursor-not-allowed">Hapus</button>
                                 @endif
                             </td>
                         </tr>

@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Enums\InvoicePaymentStatus;
-use App\Enums\JobWorkOrderStatus;
+use App\Enums\ReceiptPaymentStatus;
 use App\Enums\SalesOrderStatus;
 use App\Enums\WorkOrderStatus;
 use App\Helpers\Terbilang;
@@ -11,7 +11,6 @@ use App\Models\CatalogItem;
 use App\Models\Customer;
 use App\Models\CustomerReceipt;
 use App\Models\CustomerReceiptItem;
-use App\Models\JobWorkOrder;
 use App\Models\SalesInvoice;
 use App\Models\SalesOrder;
 use App\Models\User;
@@ -194,7 +193,6 @@ class DocumentWorkflowService
                 'pkb_number' => $pkbNumber,
                 'job_date' => $jobDate->toDateString(),
                 'sales_order_id' => $lockedSo->id,
-                'job_work_order_id' => $lockedSo->activeJobWorkOrder?->id,
                 'customer_id' => $lockedSo->customer_id,
                 'vehicle_id' => $lockedSo->vehicle_id,
                 'service_advisor_id' => $lockedSo->service_advisor_id,
@@ -262,7 +260,6 @@ class DocumentWorkflowService
                 'pkb_number' => $pkbNumber,
                 'job_date' => $jobDate->toDateString(),
                 'sales_order_id' => $existing?->sales_order_id ?? ($header['sales_order_id'] ?? null),
-                'job_work_order_id' => $existing?->job_work_order_id ?? ($header['job_work_order_id'] ?? null),
                 'customer_id' => $customer->id,
                 'vehicle_id' => $vehicle->id,
                 'service_advisor_id' => ! empty($header['service_advisor_id']) ? $header['service_advisor_id'] : null,
@@ -296,7 +293,6 @@ class DocumentWorkflowService
             foreach (array_values($items) as $index => $line) {
                 $workOrder->items()->create([
                     'sales_order_item_id' => ! empty($line['sales_order_item_id']) ? (int) $line['sales_order_item_id'] : null,
-                    'job_work_order_item_id' => ! empty($line['job_work_order_item_id']) ? (int) $line['job_work_order_item_id'] : null,
                     'catalog_item_id' => ! empty($line['catalog_item_id']) ? (int) $line['catalog_item_id'] : null,
                     'sort_order' => $index + 1,
                     'item_code' => $line['item_code'],
@@ -341,7 +337,7 @@ class DocumentWorkflowService
     {
         return DB::transaction(function () use ($workOrder, $actor): SalesInvoice {
             $lockedPkb = WorkOrder::query()
-                ->with(['salesOrder', 'jobWorkOrder', 'customer', 'vehicle', 'items.salesOrderItem', 'items.jobWorkOrderItem', 'items.catalogItem'])
+                ->with(['salesOrder', 'customer', 'vehicle', 'items.salesOrderItem', 'items.catalogItem'])
                 ->lockForUpdate()
                 ->findOrFail($workOrder->id);
 
@@ -350,7 +346,6 @@ class DocumentWorkflowService
             }
 
             $so = $lockedPkb->salesOrder;
-            $wo = $lockedPkb->jobWorkOrder;
             $setting = WorkshopSetting::current();
             $invoiceDate = now();
             $invoiceNumber = $this->numberService->nextSalesInvoiceNumber($invoiceDate);
@@ -360,23 +355,21 @@ class DocumentWorkflowService
             $rawItems = [];
             foreach ($lockedPkb->items as $pkbItem) {
                 $soItem = $pkbItem->salesOrderItem;
-                $woItem = $pkbItem->jobWorkOrderItem;
                 $catalogItem = $pkbItem->catalogItem;
 
                 $unitPrice = $soItem
                     ? (float) $soItem->unit_price
-                    : ($woItem ? (float) $woItem->unit_price : (float) ($catalogItem?->default_price ?? 0));
+                    : (float) ($catalogItem?->default_price ?? 0);
 
                 $itemType = $soItem?->item_type
-                    ?: ($woItem?->item_type ?: ($catalogItem?->category?->value ?? 'sparepart'));
+                    ?: ($catalogItem?->category?->value ?? 'sparepart');
 
                 $rawItems[] = [
                     'sales_order_item_id' => $soItem?->id,
-                    'job_work_order_item_id' => $woItem?->id,
                     'work_order_item_id' => $pkbItem->id,
                     'catalog_item_id' => $pkbItem->catalog_item_id,
                     'item_type' => $itemType,
-                    'supplied_by' => $soItem?->supplied_by ?: ($woItem?->supplied_by ?: 'WORKSHOP'),
+                    'supplied_by' => $soItem?->supplied_by ?: 'WORKSHOP',
                     'item_code' => $pkbItem->item_code,
                     'item_description' => $pkbItem->item_description,
                     'qty' => (float) $pkbItem->qty,
@@ -400,14 +393,13 @@ class DocumentWorkflowService
                 'invoice_number' => $invoiceNumber,
                 'invoice_date' => $invoiceDate->toDateString(),
                 'due_date' => $dueDate->toDateString(),
-                'sales_order_id' => $so?->id ?? $wo?->sales_order_id,
-                'job_work_order_id' => $wo?->id,
+                'sales_order_id' => $so?->id,
                 'work_order_id' => $lockedPkb->id,
                 'customer_id' => $lockedPkb->customer_id,
                 'vehicle_id' => $lockedPkb->vehicle_id,
                 'service_advisor_id' => $lockedPkb->service_advisor_id,
                 'created_by' => $actor?->id,
-                'po_wo_number' => $lockedPkb->po_wo_number ?: ($wo?->wo_number ?: $so?->po_wo_number),
+                'po_wo_number' => $lockedPkb->po_wo_number ?: $so?->po_wo_number,
                 'terms' => $terms,
                 'fob' => $so?->fob,
                 'ship_via' => $lockedPkb->ship_via ?: $so?->ship_via,
@@ -440,7 +432,6 @@ class DocumentWorkflowService
             foreach (array_values($totals['items']) as $index => $line) {
                 $invoice->items()->create([
                     'sales_order_item_id' => $line['sales_order_item_id'],
-                    'job_work_order_item_id' => $line['job_work_order_item_id'],
                     'work_order_item_id' => $line['work_order_item_id'],
                     'catalog_item_id' => $line['catalog_item_id'],
                     'item_type' => $line['item_type'],
@@ -519,7 +510,6 @@ class DocumentWorkflowService
                 'invoice_date' => $invoiceDate->toDateString(),
                 'due_date' => $dueDate->toDateString(),
                 'sales_order_id' => $lockedSo->id,
-                'job_work_order_id' => $lockedSo->activeJobWorkOrder?->id,
                 'work_order_id' => null,
                 'customer_id' => $lockedSo->customer_id,
                 'vehicle_id' => $lockedSo->vehicle_id,
@@ -622,7 +612,6 @@ class DocumentWorkflowService
                 'invoice_date' => $invoiceDate->toDateString(),
                 'due_date' => $dueDate->toDateString(),
                 'sales_order_id' => $existing?->sales_order_id ?? ($header['sales_order_id'] ?? null),
-                'job_work_order_id' => $existing?->job_work_order_id ?? ($header['job_work_order_id'] ?? null),
                 'work_order_id' => $existing?->work_order_id ?? ($header['work_order_id'] ?? null),
                 'customer_id' => $customer->id,
                 'vehicle_id' => $vehicle->id,
@@ -670,7 +659,6 @@ class DocumentWorkflowService
                 $catalogId = ! empty($line['catalog_item_id']) ? (int) $line['catalog_item_id'] : null;
                 $invoice->items()->create([
                     'sales_order_item_id' => ! empty($line['sales_order_item_id']) ? (int) $line['sales_order_item_id'] : null,
-                    'job_work_order_item_id' => ! empty($line['job_work_order_item_id']) ? (int) $line['job_work_order_item_id'] : null,
                     'work_order_item_id' => ! empty($line['work_order_item_id']) ? (int) $line['work_order_item_id'] : null,
                     'catalog_item_id' => $catalogId,
                     'item_type' => $this->resolveItemType($line, $catalogId),
@@ -748,6 +736,21 @@ class DocumentWorkflowService
                     throw new DomainException("Faktur {$invoice->invoice_number} sudah lunas.");
                 }
 
+                $pendingAgg = CustomerReceiptItem::query()
+                    ->where('sales_invoice_id', $invoice->id)
+                    ->whereHas('customerReceipt', fn (Builder $q) => $q
+                        ->whereNull('deleted_at')
+                        ->where('payment_status', ReceiptPaymentStatus::Pending->value))
+                    ->selectRaw('COALESCE(SUM(payment_amount + discount_amount), 0) as pending_settled')
+                    ->first();
+
+                $pendingSettled = round((float) ($pendingAgg->pending_settled ?? 0), 2);
+                $availableOwing = max(0, round($owingBefore - $pendingSettled, 2));
+
+                if ($availableOwing <= 0.009) {
+                    throw new DomainException("Faktur {$invoice->invoice_number} sudah memiliki kwitansi dalam proses pembayaran. Tandai lunas atau hapus kwitansi tersebut terlebih dahulu.");
+                }
+
                 $pay = max(0, round((float) ($row['payment_amount'] ?? 0), 2));
                 $disc = max(0, round((float) ($row['discount_amount'] ?? 0), 2));
                 $settled = round($pay + $disc, 2);
@@ -756,11 +759,11 @@ class DocumentWorkflowService
                     throw new DomainException("Nominal bayar/diskon untuk faktur {$invoice->invoice_number} harus lebih dari 0.");
                 }
 
-                if ($settled > $owingBefore + 0.01) {
-                    throw new DomainException("Total bayar + diskon untuk faktur {$invoice->invoice_number} melebihi sisa tagihan.");
+                if ($settled > $availableOwing + 0.01) {
+                    throw new DomainException("Total bayar + diskon untuk faktur {$invoice->invoice_number} melebihi sisa tagihan yang belum dibuatkan kwitansi.");
                 }
 
-                $owingAfter = max(0, round($owingBefore - $settled, 2));
+                $owingAfter = max(0, round($availableOwing - $settled, 2));
 
                 $totalOwing += $owingBefore;
                 $totalDiscount += $disc;
@@ -799,6 +802,11 @@ class DocumentWorkflowService
                 $memo = implode(', ', array_unique($plates));
             }
 
+            $statusInput = $header['payment_status'] ?? ReceiptPaymentStatus::Paid->value;
+            $paymentStatus = $statusInput instanceof ReceiptPaymentStatus
+                ? $statusInput
+                : ReceiptPaymentStatus::from((string) $statusInput);
+
             $receipt = CustomerReceipt::query()->create([
                 'form_number' => $formNumber,
                 'customer_id' => $customer->id,
@@ -818,6 +826,8 @@ class DocumentWorkflowService
                 'terbilang' => Terbilang::convert($chequeAmount > 0 ? $chequeAmount : $totalPayment),
                 'memo' => $memo ?: null,
                 'regards_name' => $header['regards_name'] ?? ($actor?->name ?: WorkshopSetting::current()->name),
+                'payment_status' => $paymentStatus,
+                'paid_at' => $paymentStatus === ReceiptPaymentStatus::Paid ? now() : null,
             ]);
 
             foreach ($preparedRows as $prepared) {
@@ -849,10 +859,6 @@ class DocumentWorkflowService
                 ->lockForUpdate()
                 ->findOrFail($salesOrder->id);
 
-            if ($lockedSo->jobWorkOrders()->exists()) {
-                throw new DomainException('Estimasi / SO ini sudah memiliki turunan Work Order (WO). Hapus Work Order terkait terlebih dahulu.');
-            }
-
             if ($lockedSo->workOrders()->exists()) {
                 throw new DomainException('Estimasi / SO ini sudah memiliki turunan PKB Bengkel. Hapus PKB terkait terlebih dahulu.');
             }
@@ -862,25 +868,6 @@ class DocumentWorkflowService
             }
 
             $lockedSo->delete();
-        });
-    }
-
-    public function deleteJobWorkOrder(JobWorkOrder $jobWorkOrder): void
-    {
-        DB::transaction(function () use ($jobWorkOrder): void {
-            $lockedWo = JobWorkOrder::query()
-                ->lockForUpdate()
-                ->findOrFail($jobWorkOrder->id);
-
-            if ($lockedWo->workOrders()->exists()) {
-                throw new DomainException('Work Order ini sudah memiliki turunan PKB Bengkel. Hapus PKB terkait terlebih dahulu.');
-            }
-
-            if ($lockedWo->salesInvoices()->exists()) {
-                throw new DomainException('Work Order ini sudah memiliki turunan Sales Invoice. Hapus Sales Invoice terkait terlebih dahulu.');
-            }
-
-            $lockedWo->delete();
         });
     }
 
@@ -958,11 +945,40 @@ class DocumentWorkflowService
         });
     }
 
+    public function updateCustomerReceiptPaymentStatus(CustomerReceipt $receipt, ReceiptPaymentStatus $status): CustomerReceipt
+    {
+        return DB::transaction(function () use ($receipt, $status): CustomerReceipt {
+            $lockedReceipt = CustomerReceipt::query()
+                ->with('items')
+                ->lockForUpdate()
+                ->findOrFail($receipt->id);
+
+            $lockedReceipt->update([
+                'payment_status' => $status,
+                'paid_at' => $status === ReceiptPaymentStatus::Paid ? now() : null,
+            ]);
+
+            $invoiceIds = $lockedReceipt->items->pluck('sales_invoice_id')->unique()->values();
+            $invoices = SalesInvoice::query()
+                ->whereIn('id', $invoiceIds)
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($invoices as $invoice) {
+                $this->recalculateInvoicePaymentState($invoice);
+            }
+
+            return $lockedReceipt->fresh(['customer', 'bankAccount', 'items.salesInvoice']);
+        });
+    }
+
     public function recalculateInvoicePaymentState(SalesInvoice $invoice): SalesInvoice
     {
         $aggregates = CustomerReceiptItem::query()
             ->where('sales_invoice_id', $invoice->id)
-            ->whereHas('customerReceipt', fn (Builder $q) => $q->whereNull('deleted_at'))
+            ->whereHas('customerReceipt', fn (Builder $q) => $q
+                ->whereNull('deleted_at')
+                ->where('payment_status', ReceiptPaymentStatus::Paid->value))
             ->selectRaw('COALESCE(SUM(payment_amount), 0) as total_paid, COALESCE(SUM(discount_amount), 0) as total_disc')
             ->first();
 
@@ -1023,460 +1039,6 @@ class DocumentWorkflowService
                 'notes' => $notes,
             ]);
         }
-    }
-
-    public function saveJobWorkOrder(array $header, array $items, ?JobWorkOrder $existing = null, ?User $actor = null): JobWorkOrder
-    {
-        if (empty($items)) {
-            throw new DomainException('Minimal harus ada 1 item jasa atau sparepart pada Work Order.');
-        }
-
-        return DB::transaction(function () use ($header, $items, $existing, $actor): JobWorkOrder {
-            if ($existing && ! $existing->canEdit()) {
-                throw new DomainException('Work Order yang sudah diproses ke PKB/Invoice atau dibatalkan tidak dapat diubah.');
-            }
-
-            $customer = Customer::query()->findOrFail($header['customer_id']);
-            $vehicle = Vehicle::query()->findOrFail($header['vehicle_id']);
-            $setting = WorkshopSetting::current();
-
-            $requestDate = Carbon::parse($header['request_date']);
-            $woNumber = $existing?->wo_number;
-            if (! $woNumber) {
-                $requestedWo = trim((string) ($header['wo_number'] ?? ''));
-                $woNumber = ($requestedWo === '' || $requestedWo === $this->numberService->previewNextJobWorkOrderNumber($requestDate))
-                    ? $this->numberService->nextJobWorkOrderNumber($requestDate)
-                    : $requestedWo;
-            }
-
-            $statusValue = $header['status'] ?? ($existing?->status?->value ?? JobWorkOrderStatus::Draft->value);
-            $status = $statusValue instanceof JobWorkOrderStatus ? $statusValue : JobWorkOrderStatus::from($statusValue);
-
-            $serviceTotal = 0.0;
-            $sparepartTotal = 0.0;
-            $preparedLines = [];
-
-            foreach (array_values($items) as $index => $line) {
-                $catalogId = ! empty($line['catalog_item_id']) ? (int) $line['catalog_item_id'] : null;
-                $itemType = $this->resolveItemType($line, $catalogId);
-                $qty = max(0.01, round((float) ($line['qty'] ?? 1), 2));
-                $unitPrice = max(0, round((float) ($line['unit_price'] ?? 0), 2));
-                $amount = round($qty * $unitPrice, 2);
-
-                if ($itemType === 'jasa') {
-                    $serviceTotal += $amount;
-                } else {
-                    $sparepartTotal += $amount;
-                }
-
-                $preparedLines[] = [
-                    'sales_order_item_id' => ! empty($line['sales_order_item_id']) ? (int) $line['sales_order_item_id'] : null,
-                    'catalog_item_id' => $catalogId,
-                    'item_type' => $itemType,
-                    'supplied_by' => strtoupper((string) ($line['supplied_by'] ?? 'WORKSHOP')) ?: 'WORKSHOP',
-                    'sort_order' => $index + 1,
-                    'item_code' => $line['item_code'],
-                    'item_description' => $line['item_description'],
-                    'qty' => $qty,
-                    'unit' => $line['unit'] ?? ($itemType === 'jasa' ? 'JASA' : 'PCS'),
-                    'unit_price' => $unitPrice,
-                    'amount' => $amount,
-                ];
-            }
-
-            $serviceTotal = round($serviceTotal, 2);
-            $sparepartTotal = round($sparepartTotal, 2);
-            $grandTotal = round($serviceTotal + $sparepartTotal, 2);
-            $settledKm = max(0, (int) ($header['settled_km'] ?? $vehicle->last_odometer ?? 0));
-
-            $payload = [
-                'wo_number' => $woNumber,
-                'wo_category' => strtoupper((string) ($header['wo_category'] ?? 'NORMAL')) ?: 'NORMAL',
-                'request_date' => $requestDate->toDateString(),
-                'estimated_completion_date' => ! empty($header['estimated_completion_date']) ? $header['estimated_completion_date'] : null,
-                'sales_order_id' => $existing?->sales_order_id ?? ($header['sales_order_id'] ?? null),
-                'customer_id' => $customer->id,
-                'vehicle_id' => $vehicle->id,
-                'service_advisor_id' => ! empty($header['service_advisor_id']) ? $header['service_advisor_id'] : null,
-                'created_by' => $existing?->created_by ?? $actor?->id,
-                'vehicle_plate_snapshot' => $vehicle->plate_number,
-                'vehicle_description_snapshot' => trim("{$vehicle->brand} {$vehicle->model} " . ($vehicle->year ?? '')),
-                'settled_km' => $settledKm,
-                'remark' => $header['remark'] ?? null,
-                'revised_remark' => $header['revised_remark'] ?? null,
-                'approved_by_client' => $header['approved_by_client'] ?? ($existing?->approved_by_client),
-                'approved_at' => $status === JobWorkOrderStatus::Approved
-                    ? ($existing?->approved_at ?? now())
-                    : $existing?->approved_at,
-                'executed_by_client' => $header['executed_by_client'] ?? null,
-                'executed_by_phone' => $header['executed_by_phone'] ?? null,
-                'vendor_name' => ($header['vendor_name'] ?? null) ?: $setting->name,
-                'vendor_cp_name' => ($header['vendor_cp_name'] ?? null) ?: ($setting->default_approved_by ?: 'Ari Kurnia'),
-                'vendor_cp_phone' => ($header['vendor_cp_phone'] ?? null) ?: $setting->phone,
-                'vendor_address' => ($header['vendor_address'] ?? null) ?: trim($setting->address . ($setting->city ? ', ' . $setting->city : '')),
-                'service_total' => $serviceTotal,
-                'sparepart_total' => $sparepartTotal,
-                'grand_total' => $grandTotal,
-                'terbilang' => Terbilang::convert($grandTotal),
-                'notes' => ($header['notes'] ?? null) ?: ($existing?->notes ?? JobWorkOrder::defaultNotes()),
-                'wo_original_file_path' => $header['wo_original_file_path'] ?? $existing?->wo_original_file_path,
-                'status' => $status,
-            ];
-
-            if ($existing) {
-                $existing->update($payload);
-                $jobWorkOrder = $existing;
-                $jobWorkOrder->items()->delete();
-            } else {
-                $jobWorkOrder = JobWorkOrder::query()->create($payload);
-            }
-
-            foreach ($preparedLines as $line) {
-                $jobWorkOrder->items()->create($line);
-            }
-
-            $this->syncVehicleOdometer(
-                $vehicle,
-                $settledKm,
-                'job_work_order',
-                $jobWorkOrder->id,
-                $requestDate->toDateString(),
-                "Dari WO {$jobWorkOrder->wo_number}"
-            );
-
-            return $jobWorkOrder->fresh(['salesOrder', 'customer', 'vehicle', 'serviceAdvisor', 'items']);
-        });
-    }
-
-    public function updateJobWorkOrderStatus(JobWorkOrder $jobWorkOrder, JobWorkOrderStatus $status, ?string $approvedBy = null): JobWorkOrder
-    {
-        return DB::transaction(function () use ($jobWorkOrder, $status, $approvedBy): JobWorkOrder {
-            $locked = JobWorkOrder::query()->lockForUpdate()->findOrFail($jobWorkOrder->id);
-
-            $updates = ['status' => $status];
-
-            if ($status === JobWorkOrderStatus::Approved) {
-                $updates['approved_at'] = now();
-                if ($approvedBy) {
-                    $updates['approved_by_client'] = $approvedBy;
-                } elseif (! $locked->approved_by_client) {
-                    $updates['approved_by_client'] = $locked->customer->pic_name ?: WorkshopSetting::current()->default_approved_by;
-                }
-            }
-
-            $locked->update($updates);
-
-            return $locked->fresh();
-        });
-    }
-
-    public function convertSalesOrderToJobWorkOrder(SalesOrder $salesOrder, ?User $actor = null): JobWorkOrder
-    {
-        return DB::transaction(function () use ($salesOrder, $actor): JobWorkOrder {
-            $lockedSo = SalesOrder::query()
-                ->with(['customer', 'vehicle', 'serviceAdvisor', 'items.catalogItem'])
-                ->lockForUpdate()
-                ->findOrFail($salesOrder->id);
-
-            if ($lockedSo->status !== SalesOrderStatus::Approved) {
-                throw new DomainException('Hanya Sales Order berstatus Approved (SO) yang dapat dikonversi menjadi Work Order.');
-            }
-
-            if ($lockedSo->jobWorkOrders()->where('status', '!=', JobWorkOrderStatus::Cancelled->value)->exists()) {
-                throw new DomainException('Sales Order ini sudah memiliki Work Order aktif.');
-            }
-
-            $requestDate = $lockedSo->so_date ?? now();
-            $woNumber = trim((string) ($lockedSo->po_wo_number ?: ''));
-            if ($woNumber === '' || JobWorkOrder::query()->where('wo_number', $woNumber)->exists()) {
-                $woNumber = $this->numberService->nextJobWorkOrderNumber($requestDate);
-            }
-
-            $items = $lockedSo->items->map(fn ($soItem) => [
-                'sales_order_item_id' => $soItem->id,
-                'catalog_item_id' => $soItem->catalog_item_id,
-                'item_type' => $soItem->item_type ?: ($soItem->catalogItem?->category?->value ?? 'sparepart'),
-                'supplied_by' => $soItem->supplied_by ?: 'WORKSHOP',
-                'item_code' => $soItem->item_code,
-                'item_description' => $soItem->item_description,
-                'qty' => (float) $soItem->qty,
-                'unit' => $soItem->unit,
-                'unit_price' => (float) $soItem->unit_price,
-            ])->all();
-
-            $jobWorkOrder = $this->saveJobWorkOrder([
-                'wo_number' => $woNumber,
-                'wo_category' => 'NORMAL',
-                'request_date' => $requestDate->toDateString(),
-                'estimated_completion_date' => $lockedSo->ship_date?->toDateString(),
-                'sales_order_id' => $lockedSo->id,
-                'customer_id' => $lockedSo->customer_id,
-                'vehicle_id' => $lockedSo->vehicle_id,
-                'service_advisor_id' => $lockedSo->service_advisor_id,
-                'settled_km' => $lockedSo->odometer,
-                'remark' => $lockedSo->notes ?: "km {$lockedSo->odometer}",
-                'approved_by_client' => $lockedSo->order_by ?: $lockedSo->customer->pic_name,
-                'executed_by_client' => $lockedSo->serviceAdvisor?->name,
-                'status' => JobWorkOrderStatus::Approved->value,
-            ], $items, null, $actor);
-
-            if (! $lockedSo->po_wo_number) {
-                $lockedSo->update(['po_wo_number' => $jobWorkOrder->wo_number]);
-            }
-
-            return $jobWorkOrder;
-        });
-    }
-
-    public function convertJobWorkOrderToWorkOrder(JobWorkOrder $jobWorkOrder, ?User $actor = null): WorkOrder
-    {
-        return DB::transaction(function () use ($jobWorkOrder, $actor): WorkOrder {
-            $lockedWo = JobWorkOrder::query()
-                ->with(['salesOrder', 'customer', 'vehicle', 'items'])
-                ->lockForUpdate()
-                ->findOrFail($jobWorkOrder->id);
-
-            if (! $lockedWo->canConvertToWorkOrder()) {
-                throw new DomainException('Work Order ini belum disetujui atau sudah memiliki PKB aktif.');
-            }
-
-            $jobDate = now();
-            $pkbNumber = $this->numberService->nextWorkOrderNumber($jobDate);
-            $setting = WorkshopSetting::current();
-            $so = $lockedWo->salesOrder;
-
-            $customerBillTo = trim($lockedWo->customer->name . ($lockedWo->customer->address ? "\n" . $lockedWo->customer->address : ''));
-
-            $workOrder = WorkOrder::query()->create([
-                'pkb_number' => $pkbNumber,
-                'job_date' => $jobDate->toDateString(),
-                'sales_order_id' => $lockedWo->sales_order_id,
-                'job_work_order_id' => $lockedWo->id,
-                'customer_id' => $lockedWo->customer_id,
-                'vehicle_id' => $lockedWo->vehicle_id,
-                'service_advisor_id' => $lockedWo->service_advisor_id,
-                'created_by' => $actor?->id,
-                'po_wo_number' => $lockedWo->wo_number,
-                'bill_to' => $customerBillTo,
-                'ship_to' => $so?->ship_to ?: $lockedWo->customer->address,
-                'ship_via' => $so?->ship_via,
-                'vehicle_plate_snapshot' => $lockedWo->vehicle_plate_snapshot,
-                'vehicle_description_snapshot' => $lockedWo->vehicle_description_snapshot,
-                'odometer' => $lockedWo->settled_km,
-                'mechanic_notes' => $lockedWo->remark,
-                'prepared_by' => $so?->prepared_by ?: ($actor?->name ?? $setting->default_prepared_by),
-                'approved_by' => $so?->approved_by ?: $setting->default_approved_by,
-                'status' => WorkOrderStatus::Open,
-            ]);
-
-            foreach ($lockedWo->items as $index => $woItem) {
-                $workOrder->items()->create([
-                    'sales_order_item_id' => $woItem->sales_order_item_id,
-                    'job_work_order_item_id' => $woItem->id,
-                    'catalog_item_id' => $woItem->catalog_item_id,
-                    'sort_order' => $index + 1,
-                    'item_code' => $woItem->item_code,
-                    'item_description' => $woItem->item_description,
-                    'qty' => $woItem->qty,
-                    'unit' => $woItem->unit,
-                    'serial_number' => null,
-                    'notes' => null,
-                ]);
-            }
-
-            if ($lockedWo->status === JobWorkOrderStatus::Approved) {
-                $lockedWo->update(['status' => JobWorkOrderStatus::InProgress]);
-            }
-
-            return $workOrder->fresh(['salesOrder', 'jobWorkOrder', 'customer', 'vehicle', 'items']);
-        });
-    }
-
-    public function convertJobWorkOrderToInvoice(JobWorkOrder $jobWorkOrder, ?User $actor = null): SalesInvoice
-    {
-        return DB::transaction(function () use ($jobWorkOrder, $actor): SalesInvoice {
-            $lockedWo = JobWorkOrder::query()
-                ->with(['salesOrder', 'customer', 'vehicle', 'items.salesOrderItem'])
-                ->lockForUpdate()
-                ->findOrFail($jobWorkOrder->id);
-
-            if (! $lockedWo->canConvertToInvoice()) {
-                throw new DomainException('Work Order ini belum disetujui atau sudah pernah difakturkan.');
-            }
-
-            $so = $lockedWo->salesOrder;
-            $setting = WorkshopSetting::current();
-            $invoiceDate = now();
-            $invoiceNumber = $this->numberService->nextSalesInvoiceNumber($invoiceDate);
-            $terms = $so?->terms ?: ($lockedWo->customer->default_terms ?: $setting->default_terms);
-            $dueDate = $invoiceDate->copy()->addDays($this->calculator->parseTermsDays($terms));
-
-            $rawItems = $lockedWo->items->map(function ($item) {
-                $soItem = $item->salesOrderItem;
-
-                return [
-                    'sales_order_item_id' => $soItem?->id,
-                    'job_work_order_item_id' => $item->id,
-                    'work_order_item_id' => null,
-                    'catalog_item_id' => $item->catalog_item_id,
-                    'item_type' => $item->item_type ?: 'sparepart',
-                    'supplied_by' => $item->supplied_by ?: 'WORKSHOP',
-                    'item_code' => $item->item_code,
-                    'item_description' => $item->item_description,
-                    'qty' => (float) $item->qty,
-                    'unit' => $item->unit,
-                    'unit_price' => (float) $item->unit_price,
-                    'discount_type' => $soItem?->discount_type ?? 'nominal',
-                    'discount_value' => $soItem ? (float) $soItem->discount_value : 0,
-                    'tax_percent' => $soItem ? (float) $soItem->tax_percent : 0,
-                    'serial_number' => null,
-                ];
-            })->all();
-
-            $totals = $this->calculator->calculateDocumentTotals(
-                $rawItems,
-                $so?->discount_type ?? 'nominal',
-                $so?->discount_rate ?? 0,
-                $so?->estimated_freight ?? 0,
-            );
-
-            $billTo = trim($lockedWo->customer->name . ($lockedWo->customer->address ? "\n" . $lockedWo->customer->address : ''));
-
-            $invoice = SalesInvoice::query()->create([
-                'invoice_number' => $invoiceNumber,
-                'invoice_date' => $invoiceDate->toDateString(),
-                'due_date' => $dueDate->toDateString(),
-                'sales_order_id' => $lockedWo->sales_order_id,
-                'job_work_order_id' => $lockedWo->id,
-                'work_order_id' => null,
-                'customer_id' => $lockedWo->customer_id,
-                'vehicle_id' => $lockedWo->vehicle_id,
-                'service_advisor_id' => $lockedWo->service_advisor_id,
-                'created_by' => $actor?->id,
-                'po_wo_number' => $lockedWo->wo_number,
-                'terms' => $terms,
-                'fob' => $so?->fob,
-                'ship_via' => $so?->ship_via,
-                'ship_date' => $lockedWo->estimated_completion_date ?? $so?->ship_date,
-                'bill_to' => $billTo,
-                'ship_to' => $so?->ship_to ?: $lockedWo->customer->address,
-                'currency' => $so?->currency ?? 'IDR',
-                'vehicle_plate_snapshot' => $lockedWo->vehicle_plate_snapshot,
-                'vehicle_description_snapshot' => $lockedWo->vehicle_description_snapshot,
-                'odometer' => $lockedWo->settled_km,
-                'subtotal' => $totals['subtotal'],
-                'discount_type' => $totals['discount_type'],
-                'discount_rate' => $totals['discount_rate'],
-                'discount_amount' => $totals['discount_amount'],
-                'tax_total' => $totals['tax_total'],
-                'freight' => $totals['freight'],
-                'total_invoice' => $totals['total'],
-                'paid_amount' => 0,
-                'discount_settled' => 0,
-                'owing_amount' => $totals['total'],
-                'terbilang' => $totals['terbilang'],
-                'notes' => $lockedWo->remark,
-                'prepared_by' => $so?->prepared_by ?: ($actor?->name ?? $setting->default_prepared_by),
-                'approved_by' => $so?->approved_by ?: $setting->default_approved_by,
-                'payment_status' => InvoicePaymentStatus::Unpaid,
-            ]);
-
-            foreach (array_values($totals['items']) as $index => $line) {
-                $invoice->items()->create([
-                    'sales_order_item_id' => $line['sales_order_item_id'],
-                    'job_work_order_item_id' => $line['job_work_order_item_id'],
-                    'work_order_item_id' => null,
-                    'catalog_item_id' => $line['catalog_item_id'],
-                    'item_type' => $line['item_type'],
-                    'supplied_by' => $line['supplied_by'],
-                    'sort_order' => $index + 1,
-                    'item_code' => $line['item_code'],
-                    'item_description' => $line['item_description'],
-                    'qty' => $line['qty'],
-                    'unit' => $line['unit'],
-                    'unit_price' => $line['unit_price'],
-                    'discount_type' => $line['discount_type'],
-                    'discount_value' => $line['discount_value'],
-                    'discount_amount' => $line['discount_amount'],
-                    'tax_percent' => $line['tax_percent'],
-                    'tax_amount' => $line['tax_amount'],
-                    'amount' => $line['amount'],
-                    'serial_number' => null,
-                ]);
-            }
-
-            if ($lockedWo->status !== JobWorkOrderStatus::Completed) {
-                $lockedWo->update(['status' => JobWorkOrderStatus::Completed]);
-            }
-
-            return $invoice->fresh(['salesOrder', 'jobWorkOrder', 'customer', 'vehicle', 'items']);
-        });
-    }
-
-    public function convertJobWorkOrderToSalesOrder(JobWorkOrder $jobWorkOrder, ?User $actor = null): SalesOrder
-    {
-        return DB::transaction(function () use ($jobWorkOrder, $actor): SalesOrder {
-            $lockedWo = JobWorkOrder::query()
-                ->with(['customer', 'vehicle', 'items'])
-                ->lockForUpdate()
-                ->findOrFail($jobWorkOrder->id);
-
-            if (! $lockedWo->canConvertToSalesOrder()) {
-                throw new DomainException('Work Order ini sudah terhubung dengan Estimasi/SO atau dibatalkan.');
-            }
-
-            $setting = WorkshopSetting::current();
-            $targetStatus = in_array($lockedWo->status, [
-                JobWorkOrderStatus::Approved,
-                JobWorkOrderStatus::InProgress,
-                JobWorkOrderStatus::Completed,
-            ], true)
-                ? SalesOrderStatus::Approved->value
-                : SalesOrderStatus::Draft->value;
-
-            $soItems = $lockedWo->items->map(fn ($item) => [
-                'catalog_item_id' => $item->catalog_item_id,
-                'item_type' => $item->item_type ?: 'sparepart',
-                'supplied_by' => $item->supplied_by ?: 'WORKSHOP',
-                'item_code' => $item->item_code,
-                'item_description' => $item->item_description,
-                'qty' => (float) $item->qty,
-                'unit' => $item->unit,
-                'unit_price' => (float) $item->unit_price,
-                'discount_type' => 'nominal',
-                'discount_value' => 0,
-                'tax_percent' => 0,
-            ])->all();
-
-            $salesOrder = $this->saveSalesOrder([
-                'so_date' => ($lockedWo->request_date ?? now())->toDateString(),
-                'customer_id' => $lockedWo->customer_id,
-                'vehicle_id' => $lockedWo->vehicle_id,
-                'service_advisor_id' => $lockedWo->service_advisor_id,
-                'po_wo_number' => $lockedWo->wo_number,
-                'terms' => $lockedWo->customer->default_terms ?: $setting->default_terms,
-                'ship_date' => $lockedWo->estimated_completion_date?->toDateString(),
-                'order_by' => $lockedWo->approved_by_client ?: ($lockedWo->customer->pic_name ?: $lockedWo->customer->name),
-                'ship_to' => $lockedWo->customer->address,
-                'odometer' => $lockedWo->settled_km,
-                'notes' => $lockedWo->remark,
-                'prepared_by' => $actor?->name ?? $setting->default_prepared_by,
-                'approved_by' => $targetStatus === SalesOrderStatus::Approved->value ? $setting->default_approved_by : null,
-                'status' => $targetStatus,
-            ], $soItems, null, $actor);
-
-            $lockedWo->update(['sales_order_id' => $salesOrder->id]);
-
-            $soItemsBySort = $salesOrder->items->keyBy('sort_order');
-            foreach ($lockedWo->items as $woItem) {
-                $matchedSoItem = $soItemsBySort->get($woItem->sort_order);
-                if ($matchedSoItem) {
-                    $woItem->update(['sales_order_item_id' => $matchedSoItem->id]);
-                }
-            }
-
-            return $salesOrder->fresh(['customer', 'vehicle', 'serviceAdvisor', 'items']);
-        });
     }
 
     private function resolveItemType(array $line, ?int $catalogId): string
