@@ -136,7 +136,7 @@
                                         required
                                         autofocus
                                         autocomplete="email"
-                                        placeholder="admin@kurniamandiri.co.id"
+                                        placeholder="Masukkan alamat email"
                                         class="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-kms-navy-800 focus:ring-3 focus:ring-kms-navy-800/15 focus:outline-none transition"
                                     >
                                 </div>

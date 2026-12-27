@@ -77,4 +77,12 @@ class AuthAndRoutingTest extends TestCase
         $this->post('/logout')->assertRedirect(route('login'));
         $this->assertGuest();
     }
+
+    public function test_login_page_uses_generic_email_placeholder(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee('admin@kurniamandiri.co.id')
+            ->assertSee('Masukkan alamat email');
+    }
 }
