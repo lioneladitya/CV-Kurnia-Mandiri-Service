@@ -154,36 +154,38 @@
     @if ($salesInvoice->receiptItems->isNotEmpty())
         <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-100 font-bold text-sm text-slate-900">Riwayat Pembayaran (Customer Receipt)</div>
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
-                <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                    <tr>
-                        <th class="px-4 py-2.5 text-left">Form No.</th>
-                        <th class="px-4 py-2.5 text-left">Tgl Bayar</th>
-                        <th class="px-4 py-2.5 text-left">Bank Penerima</th>
-                        <th class="px-4 py-2.5 text-center">Status</th>
-                        <th class="px-4 py-2.5 text-right">Pembayaran</th>
-                        <th class="px-4 py-2.5 text-right">Diskon</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach ($salesInvoice->receiptItems as $ritem)
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-600">
                         <tr>
-                            <td class="px-4 py-2.5 font-mono text-xs font-bold">
-                                <a href="{{ route('admin.receipts.show', $ritem->customerReceipt) }}" class="text-indigo-600 hover:underline">{{ $ritem->customerReceipt->form_number }}</a>
-                            </td>
-                            <td class="px-4 py-2.5 text-xs">{{ $ritem->customerReceipt->payment_date->format('d/m/Y') }}</td>
-                            <td class="px-4 py-2.5 text-xs">{{ $ritem->customerReceipt->bankAccount?->bank_name }}</td>
-                            <td class="px-4 py-2.5 text-center whitespace-nowrap">
-                                <span class="px-2 py-0.5 text-[11px] font-medium rounded-full border {{ $ritem->customerReceipt->payment_status->badgeClass() }}">
-                                    {{ $ritem->customerReceipt->payment_status->label() }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-2.5 text-right font-semibold text-emerald-700 tabular-nums">{{ Terbilang::formatCurrency($ritem->payment_amount) }}</td>
-                            <td class="px-4 py-2.5 text-right text-slate-600 tabular-nums">{{ Terbilang::formatCurrency($ritem->discount_amount) }}</td>
+                            <th class="px-4 py-2.5 text-left whitespace-nowrap">Form No.</th>
+                            <th class="px-4 py-2.5 text-left whitespace-nowrap">Tgl Bayar</th>
+                            <th class="px-4 py-2.5 text-left whitespace-nowrap">Bank Penerima</th>
+                            <th class="px-4 py-2.5 text-center whitespace-nowrap">Status</th>
+                            <th class="px-4 py-2.5 text-right whitespace-nowrap">Pembayaran</th>
+                            <th class="px-4 py-2.5 text-right whitespace-nowrap">Diskon</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($salesInvoice->receiptItems as $ritem)
+                            <tr>
+                                <td class="px-4 py-2.5 font-mono text-xs font-bold whitespace-nowrap">
+                                    <a href="{{ route('admin.receipts.show', $ritem->customerReceipt) }}" class="text-indigo-600 hover:underline">{{ $ritem->customerReceipt->form_number }}</a>
+                                </td>
+                                <td class="px-4 py-2.5 text-xs whitespace-nowrap">{{ $ritem->customerReceipt->payment_date->format('d/m/Y') }}</td>
+                                <td class="px-4 py-2.5 text-xs whitespace-nowrap">{{ $ritem->customerReceipt->bankAccount?->bank_name }}</td>
+                                <td class="px-4 py-2.5 text-center whitespace-nowrap">
+                                    <span class="px-2 py-0.5 text-[11px] font-medium rounded-full border {{ $ritem->customerReceipt->payment_status->badgeClass() }}">
+                                        {{ $ritem->customerReceipt->payment_status->label() }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-2.5 text-right font-semibold text-emerald-700 tabular-nums whitespace-nowrap">{{ Terbilang::formatCurrency($ritem->payment_amount) }}</td>
+                                <td class="px-4 py-2.5 text-right text-slate-600 tabular-nums whitespace-nowrap">{{ Terbilang::formatCurrency($ritem->discount_amount) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
     @endif
 </div>
