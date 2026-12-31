@@ -49,7 +49,7 @@ class ReceiptForm extends Component
         $setting = WorkshopSetting::current();
         $this->form_number = app(DocumentNumberService::class)->previewNextCustomerReceiptNumber();
         $this->payment_date = now()->toDateString();
-        $this->regards_name = (string) ($setting->name ?: 'CV. KURNIA MANDIRI SERVICE');
+        $this->regards_name = (string) ($setting->default_approved_by ?: 'Ari Kurnia');
 
         $defaultBank = BankAccount::query()->where('is_active', true)->orderByDesc('is_default')->first();
         if ($defaultBank) {

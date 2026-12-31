@@ -825,7 +825,7 @@ class DocumentWorkflowService
                 'overpay' => $overpay,
                 'terbilang' => Terbilang::convert($chequeAmount > 0 ? $chequeAmount : $totalPayment),
                 'memo' => $memo ?: null,
-                'regards_name' => $header['regards_name'] ?? ($actor?->name ?: WorkshopSetting::current()->name),
+                'regards_name' => $header['regards_name'] ?? (WorkshopSetting::current()->default_approved_by ?: 'Ari Kurnia'),
                 'payment_status' => $paymentStatus,
                 'paid_at' => $paymentStatus === ReceiptPaymentStatus::Paid ? now() : null,
             ]);

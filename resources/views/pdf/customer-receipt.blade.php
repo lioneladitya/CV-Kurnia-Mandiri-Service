@@ -135,7 +135,7 @@
                             <img src="{{ $signatureAssets['approved'] }}" alt="TTD Kwitansi" class="receipt-sig-img">
                         @endif
                     </div>
-                    <div style="font-size: 9px; font-weight: bold;">{{ $receipt->regards_name ?: $setting->name }}</div>
+                    <div style="font-size: 9px; font-weight: bold;">{{ $receipt->regards_name ?: ($setting->default_approved_by ?: 'Ari Kurnia') }}</div>
                 </div>
             </td>
             <td style="width: 42%; vertical-align: top;">

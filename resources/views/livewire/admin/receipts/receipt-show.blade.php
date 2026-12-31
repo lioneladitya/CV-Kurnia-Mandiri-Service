@@ -109,7 +109,7 @@
                 </div>
                 <div class="border border-slate-200 rounded-lg p-4 w-56 text-center text-xs">
                     <div class="text-slate-400">Regards,</div>
-                    <div class="font-bold text-slate-900 mt-8">{{ $customerReceipt->regards_name ?: 'CV. KURNIA MANDIRI SERVICE' }}</div>
+                    <div class="font-bold text-slate-900 mt-8">{{ $customerReceipt->regards_name ?: 'Ari Kurnia' }}</div>
                 </div>
             </div>
             <div class="lg:col-span-5 bg-slate-50 rounded-xl p-4 space-y-2 text-sm">

@@ -296,4 +296,12 @@ class ReceiptPaymentStatusAndRupiahTest extends TestCase
             ->set('sortBy', 'paid_first')
             ->assertSeeInOrder([$paidReceipt->form_number, $pendingReceipt->form_number]);
     }
+
+    public function test_receipt_form_defaults_regards_name_to_ari_kurnia(): void
+    {
+        $this->actingAs($this->admin);
+
+        Livewire::test(ReceiptForm::class)
+            ->assertSet('regards_name', 'Ari Kurnia');
+    }
 }
