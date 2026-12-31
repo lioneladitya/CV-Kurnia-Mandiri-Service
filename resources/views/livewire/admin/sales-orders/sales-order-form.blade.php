@@ -182,7 +182,8 @@
                                 <input type="text" wire:model="items.{{ $index }}.item_description" class="w-full rounded border border-slate-300 px-2 py-1.5 text-xs">
                             </td>
                             <td class="px-2 py-2">
-                                <input type="number" step="0.01" min="0.01" wire:model.live="items.{{ $index }}.qty" class="w-full rounded border border-slate-300 px-2 py-1.5 text-right tabular-nums">
+                                <input type="number" step="1" min="1" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.', ',', 'e', 'E', '+', '-'].includes(event.key)) event.preventDefault();" wire:model.live="items.{{ $index }}.qty" class="w-full rounded border border-slate-300 px-2 py-1.5 text-right tabular-nums">
+                                @error('items.' . $index . '.qty') <div class="text-[11px] text-rose-600 mt-0.5 text-left">{{ $message }}</div> @enderror
                             </td>
                             <td class="px-2 py-2">
                                 <input type="text" wire:model="items.{{ $index }}.unit" class="w-full rounded border border-slate-300 px-2 py-1.5 text-xs uppercase">

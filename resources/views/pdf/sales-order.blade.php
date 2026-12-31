@@ -107,7 +107,7 @@
                 <tr>
                     <td class="text-left">{{ $item->item_code }}</td>
                     <td class="text-left">{{ $item->item_description }}</td>
-                    <td class="text-right">{{ rtrim(rtrim(number_format($item->qty, 2, ',', '.'), '0'), ',') }}</td>
+                    <td class="text-right">{{ number_format((int) $item->qty, 0, ',', '.') }}</td>
                     <td class="text-right">{{ Terbilang::formatAmount($item->unit_price) }}</td>
                     <td class="text-left">
                         @if ($item->discount_type === 'percent')

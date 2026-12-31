@@ -17,7 +17,7 @@ class DocumentCalculationService
      *     tax_percent?: float|int|string
      * }  $item
      * @return array{
-     *     qty: float,
+     *     qty: int,
      *     unit_price: float,
      *     discount_type: string,
      *     discount_value: float,
@@ -29,7 +29,7 @@ class DocumentCalculationService
      */
     public function calculateLineItem(array $item): array
     {
-        $qty = max(0, round((float) ($item['qty'] ?? 0), 2));
+        $qty = max(0, (int) round((float) ($item['qty'] ?? 0)));
         $unitPrice = max(0, round((float) ($item['unit_price'] ?? 0), 2));
         $discountType = ($item['discount_type'] ?? 'nominal') === 'percent' ? 'percent' : 'nominal';
         $discountValue = max(0, round((float) ($item['discount_value'] ?? 0), 2));

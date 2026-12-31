@@ -82,7 +82,7 @@ class WorkOrderForm extends Component
                 'catalog_item_id' => $item->catalog_item_id ? (string) $item->catalog_item_id : '',
                 'item_code' => $item->item_code,
                 'item_description' => $item->item_description,
-                'qty' => (string) $item->qty,
+                'qty' => (string) max(1, (int) round((float) $item->qty)),
                 'unit' => $item->unit,
                 'serial_number' => (string) ($item->serial_number ?? ''),
                 'notes' => (string) ($item->notes ?? ''),
@@ -205,8 +205,11 @@ class WorkOrderForm extends Component
             'items' => ['required', 'array', 'min:1'],
             'items.*.item_code' => ['required', 'string', 'max:50'],
             'items.*.item_description' => ['required', 'string', 'max:255'],
-            'items.*.qty' => ['required', 'numeric', 'gt:0'],
+            'items.*.qty' => ['required', 'integer', 'min:1'],
             'items.*.serial_number' => ['nullable', 'string', 'max:150'],
+        ], [
+            'items.*.qty.integer' => 'Qty harus berupa angka bulat (1, 2, 3, ...).',
+            'items.*.qty.min' => 'Qty minimal 1.',
         ]);
 
         try {

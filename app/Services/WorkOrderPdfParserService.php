@@ -384,17 +384,17 @@ class WorkOrderPdfParserService
         }
 
         $suppliedBy = 'WORKSHOP';
-        $qty = 1.0;
+        $qty = 1;
         $unitPrice = 0.0;
 
         if (preg_match('/^(.*?)\s+(WORKSHOP|CLIENT|VENDOR|CUSTOMER)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)$/i', $clean, $m)) {
             $clean = trim($m[1]);
             $suppliedBy = strtoupper(trim($m[2]));
-            $qty = max(0.01, $this->parseMoney($m[3]));
+            $qty = max(1, (int) round($this->parseMoney($m[3])));
             $unitPrice = $this->parseMoney($m[4]);
         } elseif (preg_match('/^(.*?)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)$/', $clean, $m)) {
             $clean = trim($m[1]);
-            $qty = max(0.01, $this->parseMoney($m[2]));
+            $qty = max(1, (int) round($this->parseMoney($m[2])));
             $unitPrice = $this->parseMoney($m[3]);
         }
 

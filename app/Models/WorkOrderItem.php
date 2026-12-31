@@ -24,7 +24,7 @@ class WorkOrderItem extends Model
     {
         return [
             'sort_order' => 'integer',
-            'qty' => 'decimal:2',
+            'qty' => 'integer',
         ];
     }
 

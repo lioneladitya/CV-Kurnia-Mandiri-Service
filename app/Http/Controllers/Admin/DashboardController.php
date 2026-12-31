@@ -51,21 +51,24 @@ class DashboardController extends Controller
         $overdueInvoicesCount = SalesInvoice::query()
             ->whereIn('payment_status', [InvoicePaymentStatus::Unpaid->value, InvoicePaymentStatus::Partial->value])
             ->whereNotNull('due_date')
-            ->where('due_date', '<', $now->toDateString())
+            ->whereDate('due_date', '<', $now->toDateString())
             ->count();
 
         $monthlyInvoiced = (float) SalesInvoice::query()
-            ->whereBetween('invoice_date', [$startOfMonth, $endOfMonth])
+            ->whereDate('invoice_date', '>=', $startOfMonth)
+            ->whereDate('invoice_date', '<=', $endOfMonth)
             ->sum('total_invoice');
 
         $monthlyIncome = (float) CustomerReceipt::query()
             ->where('payment_status', ReceiptPaymentStatus::Paid->value)
-            ->whereBetween('payment_date', [$startOfMonth, $endOfMonth])
+            ->whereDate('payment_date', '>=', $startOfMonth)
+            ->whereDate('payment_date', '<=', $endOfMonth)
             ->sum('total_payment');
 
         $monthlyReceiptsCount = CustomerReceipt::query()
             ->where('payment_status', ReceiptPaymentStatus::Paid->value)
-            ->whereBetween('payment_date', [$startOfMonth, $endOfMonth])
+            ->whereDate('payment_date', '>=', $startOfMonth)
+            ->whereDate('payment_date', '<=', $endOfMonth)
             ->count();
 
         $collectionRate = $monthlyInvoiced > 0
@@ -81,13 +84,15 @@ class DashboardController extends Controller
 
         // Portable 6-month trend (PostgreSQL + SQLite compatible)
         $invoiceRows = SalesInvoice::query()
-            ->whereBetween('invoice_date', [$sixMonthsStart, $endOfMonth])
+            ->whereDate('invoice_date', '>=', $sixMonthsStart)
+            ->whereDate('invoice_date', '<=', $endOfMonth)
             ->get(['invoice_date', 'total_invoice'])
             ->groupBy(fn ($row) => $row->invoice_date->format('Y-m'));
 
         $receiptRows = CustomerReceipt::query()
             ->where('payment_status', ReceiptPaymentStatus::Paid->value)
-            ->whereBetween('payment_date', [$sixMonthsStart, $endOfMonth])
+            ->whereDate('payment_date', '>=', $sixMonthsStart)
+            ->whereDate('payment_date', '<=', $endOfMonth)
             ->get(['payment_date', 'total_payment'])
             ->groupBy(fn ($row) => $row->payment_date->format('Y-m'));
 

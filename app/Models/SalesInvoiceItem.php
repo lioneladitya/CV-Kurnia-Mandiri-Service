@@ -33,7 +33,7 @@ class SalesInvoiceItem extends Model
     {
         return [
             'sort_order' => 'integer',
-            'qty' => 'decimal:2',
+            'qty' => 'integer',
             'unit_price' => 'decimal:2',
             'discount_value' => 'decimal:2',
             'discount_amount' => 'decimal:2',

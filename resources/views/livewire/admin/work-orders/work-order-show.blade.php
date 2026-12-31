@@ -106,7 +106,7 @@
                             <td class="px-3 py-2.5 text-xs text-slate-500">{{ $idx + 1 }}</td>
                             <td class="px-3 py-2.5 font-mono text-xs font-semibold text-slate-700">{{ $item->item_code }}</td>
                             <td class="px-3 py-2.5 text-slate-900">{{ $item->item_description }}</td>
-                            <td class="px-3 py-2.5 text-right tabular-nums">{{ rtrim(rtrim(number_format($item->qty, 2, ',', '.'), '0'), ',') }} {{ $item->unit }}</td>
+                            <td class="px-3 py-2.5 text-right tabular-nums">{{ number_format((int) $item->qty, 0, ',', '.') }} {{ $item->unit }}</td>
                             <td class="px-3 py-2.5">
                                 @if ($item->serial_number)
                                     <span class="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 font-mono text-xs font-semibold text-indigo-800">{{ $item->serial_number }}</span>

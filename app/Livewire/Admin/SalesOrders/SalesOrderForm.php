@@ -99,7 +99,7 @@ class SalesOrderForm extends Component
                 'supplied_by' => $item->supplied_by ?: 'WORKSHOP',
                 'item_code' => $item->item_code,
                 'item_description' => $item->item_description,
-                'qty' => (string) $item->qty,
+                'qty' => (string) max(1, (int) round((float) $item->qty)),
                 'unit' => $item->unit,
                 'unit_price' => (string) $item->unit_price,
                 'discount_type' => $item->discount_type,
@@ -275,7 +275,7 @@ class SalesOrderForm extends Component
                 'supplied_by' => $item['supplied_by'] ?? 'WORKSHOP',
                 'item_code' => $item['item_code'],
                 'item_description' => $item['item_description'],
-                'qty' => (string) $item['qty'],
+                'qty' => (string) max(1, (int) round((float) $item['qty'])),
                 'unit' => $item['unit'] ?? 'PCS',
                 'unit_price' => (string) $item['unit_price'],
                 'discount_type' => 'nominal',
@@ -337,7 +337,7 @@ class SalesOrderForm extends Component
             'items.*.item_type' => ['nullable', Rule::in(['sparepart', 'sparepart_external', 'jasa'])],
             'items.*.item_code' => ['required', 'string', 'max:50'],
             'items.*.item_description' => ['required', 'string', 'max:255'],
-            'items.*.qty' => ['required', 'numeric', 'gt:0'],
+            'items.*.qty' => ['required', 'integer', 'min:1'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
             'items.*.discount_value' => ['nullable', 'numeric', 'min:0'],
             'items.*.tax_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
@@ -346,6 +346,8 @@ class SalesOrderForm extends Component
             'vehicle_id.required' => 'Kendaraan wajib dipilih.',
             'items.*.item_code.required' => 'Kode item wajib diisi.',
             'items.*.item_description.required' => 'Deskripsi item wajib diisi.',
+            'items.*.qty.integer' => 'Qty harus berupa angka bulat (1, 2, 3, ...).',
+            'items.*.qty.min' => 'Qty minimal 1.',
         ]);
 
         try {

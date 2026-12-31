@@ -94,7 +94,7 @@ class InvoiceForm extends Component
                 'item_type' => $item->item_type ?: 'sparepart',
                 'item_code' => $item->item_code,
                 'item_description' => $item->item_description,
-                'qty' => (string) $item->qty,
+                'qty' => (string) max(1, (int) round((float) $item->qty)),
                 'unit' => $item->unit,
                 'unit_price' => (string) $item->unit_price,
                 'discount_type' => $item->discount_type,
@@ -225,8 +225,11 @@ class InvoiceForm extends Component
             'items.*.item_type' => ['nullable', Rule::in(['sparepart', 'sparepart_external', 'jasa'])],
             'items.*.item_code' => ['required', 'string', 'max:50'],
             'items.*.item_description' => ['required', 'string', 'max:255'],
-            'items.*.qty' => ['required', 'numeric', 'gt:0'],
+            'items.*.qty' => ['required', 'integer', 'min:1'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+        ], [
+            'items.*.qty.integer' => 'Qty harus berupa angka bulat (1, 2, 3, ...).',
+            'items.*.qty.min' => 'Qty minimal 1.',
         ]);
 
         try {
