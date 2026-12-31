@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CustomerLogoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PdfExportController;
+use App\Http\Controllers\Admin\WorkshopLogoController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LandingMediaController;
@@ -86,6 +87,7 @@ Route::prefix('admin')
         Route::get('/vehicles', VehicleIndex::class)->name('vehicles.index');
         Route::get('/catalog-items', CatalogItemIndex::class)->name('catalog-items.index');
         Route::get('/settings', WorkshopSettings::class)->name('settings.index');
+        Route::get('/settings/logo', [WorkshopLogoController::class, 'show'])->name('settings.logo');
         Route::get('/landing-page', LandingPageManager::class)->name('landing-page.index');
         Route::get('/users', UserIndex::class)->name('users.index');
     });

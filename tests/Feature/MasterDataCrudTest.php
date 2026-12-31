@@ -7,7 +7,9 @@ use App\Livewire\Admin\CatalogItems\CatalogItemIndex;
 use App\Livewire\Admin\Customers\CustomerIndex;
 use App\Livewire\Admin\Settings\WorkshopSettings;
 use App\Livewire\Admin\Vehicles\VehicleIndex;
+use App\Models\BankAccount;
 use App\Models\Customer;
+use App\Models\ServiceAdvisor;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -117,5 +119,40 @@ class MasterDataCrudTest extends TestCase
         $this->assertDatabaseHas('workshop_settings', ['name' => 'CV. KURNIA MANDIRI SERVICE']);
         $this->assertDatabaseHas('bank_accounts', ['bank_name' => 'BCA', 'is_default' => true]);
         $this->assertDatabaseHas('service_advisors', ['code' => 'SA-100']);
+    }
+
+    public function test_workshop_settings_page_serves_logo_via_url_without_inline_base64(): void
+    {
+        $this->actingAs($this->admin);
+
+        BankAccount::query()->create([
+            'bank_name' => 'Bank Mandiri',
+            'account_number' => '1220001022261',
+            'account_holder' => 'CV. KURNIA MANDIRI SERVICE',
+            'is_default' => true,
+            'is_active' => true,
+        ]);
+
+        ServiceAdvisor::query()->create([
+            'code' => 'SA-01',
+            'name' => 'Jaya',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('admin.settings.index'))
+            ->assertOk()
+            ->assertDontSee('data:image/')
+            ->assertSee('images/kms-logo.png');
+
+        $logoResponse = $this->get(route('admin.settings.logo'))->assertOk();
+        $this->assertStringStartsWith('image/', (string) $logoResponse->headers->get('Content-Type'));
+
+        Livewire::test(WorkshopSettings::class)
+            ->set('activeTab', 'banks')
+            ->assertSee('Bank Mandiri')
+            ->assertSee('1220001022261')
+            ->set('activeTab', 'advisors')
+            ->assertSee('SA-01')
+            ->assertSee('Jaya');
     }
 }

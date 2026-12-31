@@ -12,11 +12,11 @@
         </button>
         <button type="button" wire:click="$set('activeTab', 'banks')"
             class="pb-3 border-b-2 transition cursor-pointer whitespace-nowrap shrink-0 {{ $activeTab === 'banks' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
-            Rekening Bank ({{ $banks->count() }})
+            Rekening Bank ({{ $banksCount }})
         </button>
         <button type="button" wire:click="$set('activeTab', 'advisors')"
             class="pb-3 border-b-2 transition cursor-pointer whitespace-nowrap shrink-0 {{ $activeTab === 'advisors' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
-            Service Advisor ({{ $advisors->count() }})
+            Service Advisor ({{ $advisorsCount }})
         </button>
     </div>
 
@@ -72,8 +72,8 @@
                 <div class="md:col-span-2">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Logo Bengkel (untuk Kop Surat &amp; PDF)</label>
                     <div class="flex flex-wrap items-center gap-4">
-                        @if ($logoDataUri)
-                            <img src="{{ $logoDataUri }}" alt="Logo Bengkel" class="h-14 w-auto rounded border border-slate-200 p-1 bg-white">
+                        @if ($logoUrl)
+                            <img src="{{ $logoUrl }}" alt="Logo Bengkel" width="120" height="56" class="h-14 w-auto rounded border border-slate-200 p-1 bg-white">
                         @endif
                         <input type="file" wire:model="logo" accept="image/*" class="text-xs text-slate-600">
                     </div>

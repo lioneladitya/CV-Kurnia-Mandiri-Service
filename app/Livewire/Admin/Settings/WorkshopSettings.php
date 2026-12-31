@@ -268,22 +268,30 @@ class WorkshopSettings extends Component
 
     public function render(): View
     {
-        $logoDataUri = null;
+        $logoUrl = null;
         if ($this->existingLogoPath && Storage::disk('public')->exists($this->existingLogoPath)) {
-            $contents = Storage::disk('public')->get($this->existingLogoPath);
-            $mime = Storage::disk('public')->mimeType($this->existingLogoPath) ?: 'image/png';
-            $logoDataUri = 'data:' . $mime . ';base64,' . base64_encode($contents);
+            $logoUrl = route('admin.settings.logo', ['v' => md5($this->existingLogoPath)]);
         } elseif (is_file(public_path('images/kms-logo.png'))) {
-            $contents = file_get_contents(public_path('images/kms-logo.png'));
-            if ($contents !== false) {
-                $logoDataUri = 'data:image/png;base64,' . base64_encode($contents);
-            }
+            $logoUrl = asset('images/kms-logo.png');
         }
 
+        $banksCount = BankAccount::query()->count();
+        $advisorsCount = ServiceAdvisor::query()->count();
+
+        $banks = $this->activeTab === 'banks'
+            ? BankAccount::query()->orderByDesc('is_default')->orderBy('bank_name')->get()
+            : collect();
+
+        $advisors = $this->activeTab === 'advisors'
+            ? ServiceAdvisor::query()->orderBy('name')->get()
+            : collect();
+
         return view('livewire.admin.settings.workshop-settings', [
-            'banks' => BankAccount::query()->orderByDesc('is_default')->orderBy('bank_name')->get(),
-            'advisors' => ServiceAdvisor::query()->orderBy('name')->get(),
-            'logoDataUri' => $logoDataUri,
+            'banks' => $banks,
+            'advisors' => $advisors,
+            'banksCount' => $banksCount,
+            'advisorsCount' => $advisorsCount,
+            'logoUrl' => $logoUrl,
         ]);
     }
 }
